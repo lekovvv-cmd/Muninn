@@ -1,0 +1,52 @@
+nightfinal2
+............................                                             [100%]
+=============================== warnings summary ===============================
+../usr/local/lib/python3.13/site-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+28 passed, 1 warning in 61.09s (0:01:01)
+
+nightui3
+  ok 1 tests\inputs.spec.ts:4:1 › Обрыв после записи, повтор и дополнительный снимок ссылки (4.1s)
+  ok 2 tests\inputs.spec.ts:43:1 › Перетаскивание PNG в демо, выбор дубликата, правка и повтор (5.4s)
+  ok 3 tests\muninn.spec.ts:41:1 › Галерея, подтверждение, камера, временная подборка (2.7s)
+  ok 4 tests\muninn.spec.ts:99:3 › Телефон 360 (2.0s)
+  ok 5 tests\muninn.spec.ts:99:3 › Телефон 390 (1.9s)
+  ok 6 tests\muninn.spec.ts:121:1 › Личный снимок, правка, поиск и удаление (4.0s)
+
+  6 passed (22.9s)
+
+nb3
+✓ built in 17.14s
+
+secure3
+paired viewer
+viewer checked
+paired phone
+phone checked
+offline
+PASS storage full, no false confirmation
+PASS temporary TLS trust, limit, viewer, phone WS denied, offline + single replay, URL, text, PNG, MP4, wrong account, revoked
+
+board3
+owner websocket
+editor websocket
+PASS roles, isolation, live updates, cursor, conflict, reconnect and revocation
+
+view
+PASS returned after restart, video provenance, source image, correction, camera, pin, gallery
+
+failnight
+{"name":"invalid","pass":true}
+{"name":"quota","pass":true}
+{"name":"unavailable","pass":true}
+{"name":"delete","pass":true}
+{"lost":"77a283d6-f2c4-4a59-8a99-f60e6d312118"}
+
+backup
+Verified 4 files, separate clusters
+
+live-night
+http://127.0.0.1:8080  worker=ready  search=cold

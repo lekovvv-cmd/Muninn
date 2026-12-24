@@ -1,0 +1,26 @@
+.env
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.log
+.smoke/
+.weights/
+.runtime/
+.ruff_cache/
+
+# Local installation records, credentials and backups
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.dump
+/REPORT_NIGHT.md
+/NIGHT_PROGRESS.md
+/docs/night/host.json
+/docs/night/live.json

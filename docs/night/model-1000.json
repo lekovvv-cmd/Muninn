@@ -1,0 +1,288 @@
+{
+  "size": 1000,
+  "free_mib": [
+    631,
+    626,
+    616,
+    612,
+    611,
+    626,
+    626,
+    641,
+    641,
+    644,
+    644,
+    645,
+    675,
+    693,
+    706,
+    688,
+    697,
+    698,
+    696,
+    693,
+    690,
+    674,
+    676,
+    675,
+    676,
+    595,
+    530,
+    515,
+    493,
+    493,
+    503,
+    505,
+    515
+  ],
+  "timeouts": 0,
+  "warm_ms": [
+    107.92,
+    124.73,
+    101.36,
+    111.5,
+    103.27,
+    109.01,
+    72.99,
+    79.11,
+    101.49,
+    104.57,
+    116.04,
+    122.38,
+    85.84,
+    71.46,
+    148.32,
+    78.66,
+    88.32,
+    106.32,
+    111.2,
+    83.03,
+    76.83,
+    157.3,
+    200.7,
+    146.42,
+    139.2,
+    84.19,
+    73.25,
+    80.39,
+    71.03,
+    98.06
+  ],
+  "before": {
+    "state": "ready",
+    "loads": 1,
+    "load_ms": 19137.9
+  },
+  "lexical": {
+    "ms": 60.55,
+    "bytes": 1499,
+    "count": 1,
+    "timing": "pool;dur=3.55, parse_model;dur=0.08, sql;dur=44.61, filter;dur=0.04, encode;dur=0.22, app;dur=53.96"
+  },
+  "during": {
+    "state": "ready",
+    "loads": 1,
+    "load_ms": 19137.9
+  },
+  "while_loading": {
+    "ms": 38.67,
+    "bytes": 1503,
+    "count": 1,
+    "timing": "pool;dur=1.03, parse_model;dur=0.07, sql;dur=21.48, filter;dur=0.03, encode;dur=0.06, app;dur=33.34"
+  },
+  "first": {
+    "ms": 356.62,
+    "bytes": 63006,
+    "count": 967,
+    "timing": "pool;dur=1.08, parse_model;dur=252.15, sql;dur=84.53, filter;dur=0.45, encode;dur=0.95, app;dur=346.38"
+  },
+  "timing": [
+    {
+      "ms": 107.92,
+      "bytes": 62996,
+      "count": 167,
+      "timing": "pool;dur=1.10, parse_model;dur=46.44, sql;dur=45.89, filter;dur=0.29, encode;dur=0.51, app;dur=99.31"
+    },
+    {
+      "ms": 124.73,
+      "bytes": 63003,
+      "count": 669,
+      "timing": "pool;dur=1.02, parse_model;dur=60.69, sql;dur=44.88, filter;dur=0.40, encode;dur=0.92, app;dur=113.07"
+    },
+    {
+      "ms": 101.36,
+      "bytes": 63004,
+      "count": 602,
+      "timing": "pool;dur=1.03, parse_model;dur=36.58, sql;dur=51.92, filter;dur=0.63, encode;dur=1.03, app;dur=95.83"
+    },
+    {
+      "ms": 111.5,
+      "bytes": 63004,
+      "count": 397,
+      "timing": "pool;dur=1.07, parse_model;dur=57.33, sql;dur=41.10, filter;dur=0.41, encode;dur=0.58, app;dur=105.78"
+    },
+    {
+      "ms": 103.27,
+      "bytes": 63002,
+      "count": 732,
+      "timing": "pool;dur=0.87, parse_model;dur=36.26, sql;dur=52.46, filter;dur=0.30, encode;dur=1.03, app;dur=97.05"
+    },
+    {
+      "ms": 109.01,
+      "bytes": 63004,
+      "count": 699,
+      "timing": "pool;dur=1.00, parse_model;dur=45.60, sql;dur=48.36, filter;dur=0.43, encode;dur=1.08, app;dur=102.38"
+    },
+    {
+      "ms": 72.99,
+      "bytes": 63001,
+      "count": 734,
+      "timing": "pool;dur=1.19, parse_model;dur=26.60, sql;dur=33.55, filter;dur=0.31, encode;dur=0.93, app;dur=67.43"
+    },
+    {
+      "ms": 79.11,
+      "bytes": 63000,
+      "count": 966,
+      "timing": "pool;dur=1.04, parse_model;dur=35.65, sql;dur=29.39, filter;dur=0.68, encode;dur=1.16, app;dur=73.49"
+    },
+    {
+      "ms": 101.49,
+      "bytes": 63006,
+      "count": 299,
+      "timing": "pool;dur=1.09, parse_model;dur=37.64, sql;dur=50.73, filter;dur=0.37, encode;dur=0.91, app;dur=95.83"
+    },
+    {
+      "ms": 104.57,
+      "bytes": 63004,
+      "count": 834,
+      "timing": "pool;dur=0.82, parse_model;dur=45.12, sql;dur=45.41, filter;dur=0.52, encode;dur=0.83, app;dur=98.2"
+    },
+    {
+      "ms": 116.04,
+      "bytes": 63001,
+      "count": 635,
+      "timing": "pool;dur=1.08, parse_model;dur=46.03, sql;dur=48.77, filter;dur=0.67, encode;dur=1.05, app;dur=106.51"
+    },
+    {
+      "ms": 122.38,
+      "bytes": 63005,
+      "count": 933,
+      "timing": "pool;dur=11.22, parse_model;dur=49.88, sql;dur=48.92, filter;dur=0.41, encode;dur=0.98, app;dur=116.21"
+    },
+    {
+      "ms": 85.84,
+      "bytes": 63006,
+      "count": 667,
+      "timing": "pool;dur=1.22, parse_model;dur=37.28, sql;dur=34.36, filter;dur=0.60, encode;dur=1.17, app;dur=79.64"
+    },
+    {
+      "ms": 71.46,
+      "bytes": 63001,
+      "count": 567,
+      "timing": "pool;dur=1.05, parse_model;dur=27.43, sql;dur=28.59, filter;dur=0.55, encode;dur=1.30, app;dur=63.84"
+    },
+    {
+      "ms": 148.32,
+      "bytes": 63009,
+      "count": 668,
+      "timing": "pool;dur=1.38, parse_model;dur=84.66, sql;dur=41.66, filter;dur=0.36, encode;dur=1.04, app;dur=139.14"
+    },
+    {
+      "ms": 78.66,
+      "bytes": 63004,
+      "count": 868,
+      "timing": "pool;dur=0.63, parse_model;dur=34.76, sql;dur=29.73, filter;dur=0.43, encode;dur=0.66, app;dur=71.42"
+    },
+    {
+      "ms": 88.32,
+      "bytes": 63007,
+      "count": 803,
+      "timing": "pool;dur=0.80, parse_model;dur=45.47, sql;dur=27.79, filter;dur=0.59, encode;dur=0.89, app;dur=80.92"
+    },
+    {
+      "ms": 106.32,
+      "bytes": 63004,
+      "count": 736,
+      "timing": "pool;dur=0.91, parse_model;dur=45.14, sql;dur=47.41, filter;dur=0.41, encode;dur=0.84, app;dur=99.92"
+    },
+    {
+      "ms": 111.2,
+      "bytes": 63006,
+      "count": 934,
+      "timing": "pool;dur=1.21, parse_model;dur=42.54, sql;dur=52.81, filter;dur=0.51, encode;dur=1.45, app;dur=104.7"
+    },
+    {
+      "ms": 83.03,
+      "bytes": 63004,
+      "count": 868,
+      "timing": "pool;dur=1.08, parse_model;dur=32.77, sql;dur=30.08, filter;dur=0.51, encode;dur=1.00, app;dur=73.6"
+    },
+    {
+      "ms": 76.83,
+      "bytes": 63005,
+      "count": 836,
+      "timing": "pool;dur=1.02, parse_model;dur=31.51, sql;dur=28.48, filter;dur=0.48, encode;dur=1.02, app;dur=68.94"
+    },
+    {
+      "ms": 157.3,
+      "bytes": 63015,
+      "count": 900,
+      "timing": "pool;dur=0.94, parse_model;dur=46.41, sql;dur=92.92, filter;dur=0.71, encode;dur=0.90, app;dur=149.61"
+    },
+    {
+      "ms": 200.7,
+      "bytes": 63011,
+      "count": 668,
+      "timing": "pool;dur=1.01, parse_model;dur=85.09, sql;dur=86.84, filter;dur=0.53, encode;dur=1.03, app;dur=184.58"
+    },
+    {
+      "ms": 146.42,
+      "bytes": 63015,
+      "count": 1000,
+      "timing": "pool;dur=0.96, parse_model;dur=65.25, sql;dur=66.15, filter;dur=0.69, encode;dur=1.70, app;dur=140.59"
+    },
+    {
+      "ms": 139.2,
+      "bytes": 63011,
+      "count": 867,
+      "timing": "pool;dur=1.00, parse_model;dur=78.24, sql;dur=45.17, filter;dur=0.45, encode;dur=0.83, app;dur=131.35"
+    },
+    {
+      "ms": 84.19,
+      "bytes": 63010,
+      "count": 933,
+      "timing": "pool;dur=1.21, parse_model;dur=37.69, sql;dur=31.13, filter;dur=0.37, encode;dur=0.84, app;dur=76.6"
+    },
+    {
+      "ms": 73.25,
+      "bytes": 63007,
+      "count": 636,
+      "timing": "pool;dur=0.89, parse_model;dur=28.00, sql;dur=30.72, filter;dur=0.27, encode;dur=0.48, app;dur=66.7"
+    },
+    {
+      "ms": 80.39,
+      "bytes": 63010,
+      "count": 934,
+      "timing": "pool;dur=0.81, parse_model;dur=39.61, sql;dur=25.78, filter;dur=0.59, encode;dur=1.02, app;dur=73.02"
+    },
+    {
+      "ms": 71.03,
+      "bytes": 63010,
+      "count": 698,
+      "timing": "pool;dur=0.72, parse_model;dur=24.10, sql;dur=29.28, filter;dur=0.31, encode;dur=0.53, app;dur=60.64"
+    },
+    {
+      "ms": 98.06,
+      "bytes": 63010,
+      "count": 668,
+      "timing": "pool;dur=1.25, parse_model;dur=46.39, sql;dur=33.74, filter;dur=0.53, encode;dur=1.28, app;dur=89.39"
+    }
+  ],
+  "after": {
+    "state": "ready",
+    "loads": 1,
+    "load_ms": 19137.9
+  },
+  "p50": 102.38,
+  "p95": 157.3
+}

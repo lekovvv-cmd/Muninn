@@ -1,0 +1,98 @@
+{
+  "size": 10000,
+  "free_mib": [
+    785,
+    784,
+    774,
+    734,
+    729,
+    718,
+    654,
+    665,
+    674,
+    490,
+    493
+  ],
+  "timeouts": 1,
+  "warm_ms": [
+    395.5,
+    521.48,
+    1533.89,
+    532.19,
+    794.79,
+    1046.65,
+    1143.06
+  ],
+  "before": {
+    "state": "ready",
+    "loads": 1,
+    "load_ms": 16353.9
+  },
+  "lexical": {
+    "ms": 74.58,
+    "bytes": 1502,
+    "count": 1,
+    "timing": "pool;dur=1.79, parse_model;dur=0.09, sql;dur=59.96, filter;dur=0.05, encode;dur=0.09, app;dur=67.76"
+  },
+  "during": {
+    "state": "ready",
+    "loads": 1,
+    "load_ms": 16353.9
+  },
+  "while_loading": {
+    "ms": 61.61,
+    "bytes": 1506,
+    "count": 1,
+    "timing": "pool;dur=1.06, parse_model;dur=0.08, sql;dur=48.42, filter;dur=0.04, encode;dur=0.07, app;dur=54.58"
+  },
+  "first": {
+    "ms": 4042.84,
+    "bytes": 63323,
+    "count": 9667,
+    "timing": "pool;dur=1.13, parse_model;dur=3451.65, sql;dur=574.18, filter;dur=0.55, encode;dur=1.04, app;dur=4033.98"
+  },
+  "timing": [
+    {
+      "ms": 395.5,
+      "bytes": 63303,
+      "count": 1667,
+      "timing": "pool;dur=1.13, parse_model;dur=178.73, sql;dur=197.29, filter;dur=0.64, encode;dur=1.85, app;dur=388.65"
+    },
+    {
+      "ms": 521.48,
+      "bytes": 63329,
+      "count": 6669,
+      "timing": "pool;dur=0.81, parse_model;dur=137.48, sql;dur=369.52, filter;dur=0.39, encode;dur=0.71, app;dur=516.28"
+    },
+    {
+      "ms": 1533.89,
+      "bytes": 63326,
+      "count": 6001,
+      "timing": "pool;dur=0.68, parse_model;dur=942.99, sql;dur=563.22, filter;dur=0.53, encode;dur=1.30, app;dur=1526.8"
+    },
+    {
+      "ms": 532.19,
+      "bytes": 63323,
+      "count": 3998,
+      "timing": "pool;dur=0.82, parse_model;dur=245.97, sql;dur=266.25, filter;dur=0.28, encode;dur=0.61, app;dur=523.65"
+    },
+    {
+      "ms": 794.79,
+      "bytes": 63310,
+      "count": 7332,
+      "timing": "pool;dur=1.26, parse_model;dur=177.11, sql;dur=584.94, filter;dur=0.61, encode;dur=0.97, app;dur=786.89"
+    },
+    {
+      "ms": 1046.65,
+      "bytes": 63334,
+      "count": 6999,
+      "timing": "pool;dur=1.20, parse_model;dur=272.88, sql;dur=723.52, filter;dur=0.67, encode;dur=2.33, app;dur=1038.59"
+    },
+    {
+      "ms": 1143.06,
+      "bytes": 63324,
+      "count": 7333,
+      "timing": "pool;dur=0.77, parse_model;dur=344.72, sql;dur=753.73, filter;dur=1.11, encode;dur=1.15, app;dur=1129.93"
+    }
+  ]
+}

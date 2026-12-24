@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "kind": "recipe",
+  "title": "Салат без майонеза",
+  "summary": null,
+  "topics": [
+    "салат",
+    "без майонеза"
+  ],
+  "composition": "complete",
+  "ingredients": [
+    {
+      "name": "кукуруза",
+      "role": "included",
+      "amount_text": "150 г",
+      "evidence_id": "image-1"
+    },
+    {
+      "name": "яйцо",
+      "role": "included",
+      "amount_text": "1 шт.",
+      "evidence_id": "image-1"
+    },
+    {
+      "name": "йогурт",
+      "role": "included",
+      "amount_text": "2 ст. л.",
+      "evidence_id": "image-1"
+    }
+  ],
+  "steps": [
+    {
+      "text": "Нарежьте яйцо.",
+      "evidence_id": "image-1"
+    },
+    {
+      "text": "Перемешайте с кукурузой и йогуртом.",
+      "evidence_id": "image-1"
+    }
+  ],
+  "minutes": 15,
+  "minutes_evidence_id": "image-1",
+  "evidence": [
+    {
+      "id": "image-1",
+      "source_id": "image-1",
+      "text": "«15 минут»; «Салат без майонеза»; «Состав — кукуруза, яйцо, йогурт»; «Кукуруза 150 г · Яйцо 1 шт. · Йогурт 2 ст. л.»; «Нарежьте яйцо. Перемешайте с кукурузой и йогуртом.»"
+    }
+  ]
+}

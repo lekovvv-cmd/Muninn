@@ -1,0 +1,6 @@
+distinct embeddings 50
+title nearest 6 /20
+content nearest 5 /20
+lexical exact hits 18 /20 returned 18 top5 0 /15 holdout 3 /15 misses [14, 17, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 38, 39, 40, 41, 42, 43, 44, 46, 47, 48, 49]
+filters exact hits 20 /20 returned 20 top5 0 /15 holdout 3 /15 misses [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 38, 39, 40, 41, 42, 43, 44, 46, 47, 48, 49]
+hybrid exact hits 20 /20 returned 20 top5 10 /15 holdout 11 /15 misses [22, 26, 28, 29, 30, 42, 44, 48, 49]

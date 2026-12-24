@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: muninn
+      POSTGRES_USER: muninn
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-muninn-local}
+    volumes:
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U muninn -d muninn"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    init: true
+    stop_grace_period: 45s
+    build: .
+    environment:
+      PGHOST: db
+      PGUSER: muninn
+      PGPASSWORD: ${DB_PASSWORD:-muninn-local}
+      PGDATABASE: muninn
+      BLOB_ROOT: /data
+      GUEST_ORIGIN: ${GUEST_ORIGIN:-}
+      MUNINN_PROFILE: ${MUNINN_PROFILE:-manual}
+      WORKER_SECRET: ${WORKER_SECRET:-}
+    volumes:
+      - files:/data
+      - "${MUNINN_WEIGHTS:-./.weights}:/weights:ro"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${MUNINN_PORT:-8080}:8080"
+      - "127.0.0.1:${MUNINN_GUEST_PORT:-8081}:8081"
+volumes:
+  pg:
+  files:
