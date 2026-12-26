@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Header
 from fixtures import GROUPS, Fixture, catalog
 from layout import group, place, related
 from luna import MODEL, clock, elapsed
+from organize import context, suggest
 from PIL import Image, ImageChops, ImageOps
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
@@ -37,7 +38,7 @@ def cache_key(db, row):
     key = [
         row["space_id"],
         MODEL,
-        "analysis-night-2",
+        "analysis-m4-1",
         row["input_revision"],
         sources(db, row, True),
     ]
@@ -62,7 +63,7 @@ router = APIRouter(prefix="/worker", dependencies=[Depends(authorize)])
 def sources(db, row, hashes=False):
     data = {"text-1": row["raw_text"]} if row["raw_text"] else {}
     for a in db.execute(
-        "SELECT seq,sha256 FROM assets WHERE item_id=%s AND (mime LIKE 'image/%%' OR %s)",
+        "SELECT seq,sha256 FROM assets WHERE item_id=%s AND NOT preview_only AND (mime LIKE 'image/%%' OR %s)",
         (row["id"], hashes),
     ):
         data["image-" + str(a["seq"])] = a["sha256"] if hashes else None
@@ -73,6 +74,8 @@ def apply_result(db, row, result, org=None, metrics=None):
     t = clock()
     s, i = row["space_id"], row["id"]
     result.verify(sources(db, row))
+    if row.get("origin_info") or row.get("source_url"):
+        result.reconcile(row.get("raw_text") or "")
     fields = result.model_dump()
     db.execute(
         """INSERT INTO extractions(item_id,input_revision,schema_version,provider,model,result_json,cache_key,organization)
@@ -101,10 +104,17 @@ def apply_result(db, row, result, org=None, metrics=None):
         place(db, s, i, group(db, s, topic))
     elif org:
         proposal = Organization.model_validate(org)
+        if proposal.cover_source_id:
+            db.execute(
+                """UPDATE items SET cover_id=a.id FROM assets a WHERE items.id=%s AND a.item_id=items.id AND
+                'image-'||a.seq::text=%s AND a.frame_time IS NOT NULL AND a.cover_score>0 AND NOT items.cover_manual""",
+                (i, proposal.cover_source_id),
+            )
         primary = proposal.primary_group_id
         title = proposal.proposal_title
-        if primary in groups:
-            place(db, s, i, groups[primary])
+        choice = suggest(db, row, result, proposal, groups)
+        if choice:
+            place(db, s, i, choice)
         elif not primary and title and title.strip() and len(title) <= 80:
             place(db, s, i, group(db, s, title))
         for gid in proposal.related_group_ids:
@@ -237,37 +247,10 @@ def beat(body: Beat):
         )
 
 
-def context(db, row):
-    s = row["space_id"]
-    # Keep local language models out of the import path.
-    words = set((row["raw_text"] or "").lower().split()[:60])
-    entries = {}
-    for g in db.execute(
-        """SELECT id,title FROM groups WHERE space_id=%s AND title<>'Недавние' ORDER BY title LIMIT 80""",
-        (s,),
-    ):
-        entries[g["id"]] = {"id": str(g["id"]), "title": g["title"], "examples": []}
-    examples = db.execute(
-        """SELECT i.id,p.group_id,left((SELECT result_json->>'title' FROM extractions WHERE item_id=i.id AND provider='local_codex' ORDER BY id DESC LIMIT 1),90) title
-    FROM items i JOIN placements p ON i.id=p.item_id AND p.is_primary
-    WHERE i.space_id=%s AND i.provider='local_codex' AND i.state='ready' AND i.id<>%s
-    ORDER BY created_at DESC LIMIT 200""",
-        (s, row["id"]),
-    ).fetchall()
-    # Only model-produced titles from the same opt-in profile.
-    for e in sorted(
-        examples,
-        key=lambda e: -len(words.intersection((e["title"] or "").lower().split())),
-    )[:6]:
-        if e["group_id"] in entries and e["title"]:
-            entries[e["group_id"]]["examples"].append(e["title"])
-    return list(entries.values())
-
-
 def images(db, row):
     result = []
     for a in db.execute(
-        "SELECT storage_key,seq FROM assets WHERE item_id=%s AND mime LIKE 'image/%%' ORDER BY seq",
+        "SELECT storage_key,seq,cover_score,frame_time FROM assets WHERE item_id=%s AND NOT preview_only AND mime LIKE 'image/%%' ORDER BY seq",
         (row["id"],),
     ):
         with Image.open(storage.ROOT / a["storage_key"]) as original:
@@ -279,6 +262,9 @@ def images(db, row):
             result.append(
                 {
                     "id": f"image-{a['seq']}",
+                    "time": a["frame_time"],
+                    "eligible": a["frame_time"] is not None
+                    and (a["cover_score"] or 0) > 0,
                     "url": "data:image/png;base64,"
                     + base64.b64encode(stream.getvalue()).decode(),
                 }

@@ -8,6 +8,7 @@ from uuid import UUID
 import access
 import editing
 import ingest
+import layout
 import media
 import pipeline
 import search
@@ -116,7 +117,7 @@ def item(db, i, lock=False):
 
 def assets(db, i):
     return db.execute(
-        "SELECT id,mime,size,seq,frame_time FROM assets WHERE item_id=%s ORDER BY seq",
+        "SELECT id,mime,size,seq,frame_time,preview_only,cover_score FROM assets WHERE item_id=%s ORDER BY seq",
         (i,),
     ).fetchall()
 
@@ -147,7 +148,9 @@ def detail(i: UUID):
                 row["space_id"] == "demo"
                 or (row["space_id"] == "personal" and pipeline.enabled())
             )
-            and bool(row["assets"] or row["raw_text"])
+            and bool(
+                any(not a["preview_only"] for a in row["assets"]) or row["raw_text"]
+            )
         )
         row["analysis"] = db.execute(
             "SELECT provider,model FROM extractions WHERE item_id=%s ORDER BY id DESC LIMIT 1",
@@ -412,6 +415,35 @@ def attach(i: UUID, file: UploadFile, background: BackgroundTasks):
         )
 
 
+class Cover(BaseModel):
+    asset: UUID
+    revision: int
+
+
+@api.patch("/items/{i}/cover")
+def cover(i: UUID, body: Cover):
+    with transaction() as (db, _):
+        row = item(db, i, True)
+        check(
+            row["revision"] == body.revision,
+            "Карточка изменилась. Откройте её заново",
+            409,
+        )
+        check(
+            db.execute(
+                "SELECT id FROM assets WHERE id=%s AND item_id=%s AND frame_time IS NOT NULL AND mime LIKE 'image/%%'",
+                (body.asset, i),
+            ).fetchone(),
+            "Этот кадр не принадлежит материалу",
+            404,
+        )
+        db.execute(
+            "UPDATE items SET cover_id=%s,cover_manual=true,revision=revision+1 WHERE id=%s",
+            (body.asset, i),
+        )
+        return {"ok": True}
+
+
 class Move(BaseModel):
     x: float = Field(ge=-1e7, le=1e7)
     y: float = Field(ge=-1e7, le=1e7)
@@ -459,7 +491,11 @@ def retry(i: UUID, background: BackgroundTasks, provider: str | None = None):
         provider = provider or row["provider"]
         if row["preparing"]:
             return row
-        if row["source_url"] and not row["raw_text"] and not assets(db, i):
+        if (
+            row["source_url"]
+            and not row["raw_text"]
+            and not any(not a["preview_only"] for a in assets(db, i))
+        ):
             if row["space_id"] == "personal" and ingest.automatic(db):
                 return enqueue(db, row, "local_codex", True)
             return row
@@ -560,6 +596,7 @@ def import_source(i: UUID, body: Source):
 
 api.include_router(search.router)
 api.include_router(editing.router)
+api.include_router(layout.router)
 api.include_router(pipeline.router)
 app.include_router(access.router, prefix="/api/v1")
 app.include_router(api)

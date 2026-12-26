@@ -1,3 +1,4 @@
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -40,6 +41,37 @@ class ExtractionV1(Strict):
     minutes_evidence_id: str | None
     evidence: list[Evidence] = Field(min_length=1)
 
+    def reconcile(self, raw):
+        """Unverified or contradictory quantities never become recipe facts."""
+        refs = {e.id: e.text for e in self.evidence}
+        number = r"\d+(?:[.,]\d+)?"
+        measure = rf"({number})\s*(кг|гр(?:амм(?:а|ов)?)?|г|мл|л|kg|g|ml|шт)\b"
+
+        def amounts(line):
+            return {
+                (v.replace(",", "."), "г" if u.startswith("г") or u == "g" else u)
+                for v, u in re.findall(measure, line.lower())
+            }
+
+        for item in self.ingredients:
+            if not item.amount_text:
+                continue
+            proof = refs[item.evidence_id]
+            name = re.escape(item.name.lower())
+            quantities = set()
+            for line in re.split(r"[\n;]|,(?!\d)", raw.lower()):
+                if re.search(rf"\b{name}\b", line) and len(amounts(line)) == 1:
+                    quantities.update(amounts(line))
+            stated = amounts(item.amount_text)
+            digits = lambda t: set(re.findall(number, t.replace(",", ".")))
+            if (
+                not digits(item.amount_text) <= digits(proof)
+                or not stated <= amounts(proof)
+                or len(quantities | stated) > 1
+            ):
+                item.amount_text = None
+                self.composition = "partial"
+
     def verify(self, sources):
         refs = {e.id: e for e in self.evidence}
         if len(refs) != len(self.evidence):
@@ -71,3 +103,4 @@ class Organization(Strict):
     primary_group_id: str | None
     related_group_ids: list[str]
     proposal_title: str | None
+    cover_source_id: str | None = None

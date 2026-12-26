@@ -40,7 +40,7 @@ try{
  assert.equal((await visitor.request.post(g+"join",{data:{code:invitation.split("=")[1]}})).status(),403)
  const save=v.waitForResponse(r=>r.request().method()==="POST"&&r.url().includes("spaces/shared/items"))
  await v.getByPlaceholder("Вставь ссылку или текст").fill("Маршрут на выходные\nМаяк и тропа над берегом")
- await btn(v,"Сохранить").click()
+ await btn(v,"Сохранить на общей доске").click()
  const item=await(await save).json()
  assert(item.id);created.push(item.id);assert.equal(item.provider,"manual")
  assert.equal((await visitor.request.post(g+"items/"+item.id+"/retry?provider=local_codex")).status(),422)
@@ -54,7 +54,7 @@ try{
  await v.mouse.wheel(0,-95)
  assert.equal(await a.locator("[data-camera]").getAttribute("data-camera"),cam)
  await expect(a.locator(".peer")).toContainText("Лена",{timeout:12000})
- await a.screenshot({path:"docs/night/presence.png"})
+ await a.screenshot({path:"docs/m4/presence.png"})
  const i="items/"+item.id
  const pos=(await(await owner.request.get(root+i)).json()).placements[0]
  const placed=await Promise.all([owner.request.patch(root+i+"/placement",{data:{version:pos.version,x:210,y:18}}),visitor.request.patch(g+i+"/placement",{data:{version:pos.version,x:-110,y:6}})])

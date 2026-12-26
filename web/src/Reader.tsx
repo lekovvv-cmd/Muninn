@@ -486,14 +486,19 @@ export function Reader({
                 </button>
               ))}
               {data.analysis && (
-                <p className="muted">
-                  {data.analysis.provider === "fixture"
-                    ? "Демонстрационный ответ · fixture"
-                    : "Облачная модель через локальный CLI · " +
-                      data.analysis.model}
-                </p>
+                <details>
+                  <summary>Подробности разбора</summary>
+                  {data.analysis && (
+                    <p className="muted">
+                      {data.analysis.provider === "fixture"
+                        ? "Демонстрационный ответ · fixture"
+                        : "Облачная модель через локальный CLI · " +
+                          data.analysis.model}
+                    </p>
+                  )}
+                </details>
               )}
-              {status(data) && (
+              {data.state !== "ready" && status(data) && (
                 <p className="state">
                   {status(data)}
                   {data.last_job?.error_code === "unknown" &&
@@ -678,6 +683,11 @@ export function Reader({
                     <div key={a.id}>
                       <video
                         controls
+                        poster={
+                          data.cover_id
+                            ? root + "/assets/" + data.cover_id
+                            : undefined
+                        }
                         preload="metadata"
                         playsInline
                         src={root + "/assets/" + a.id}
@@ -690,6 +700,37 @@ export function Reader({
                       </small>
                     </div>
                   ))}
+                {!readOnly && data.assets.some((a) => a.frame_time != null) && (
+                  <>
+                    <h3>Выбрать обложку</h3>
+                    <div className="filmstrip">
+                      {data.assets
+                        .filter((a) => a.frame_time != null)
+                        .map((a) => (
+                          <button
+                            key={a.id}
+                            aria-pressed={a.id === data.cover_id}
+                            disabled={busy}
+                            onClick={() =>
+                              void change(
+                                "/cover",
+                                json("PATCH", {
+                                  asset: a.id,
+                                  revision: data.revision,
+                                }),
+                              )
+                            }
+                          >
+                            <img
+                              src={root + "/assets/" + a.id + "?size=160"}
+                              alt=""
+                            />
+                            {a.frame_time!.toFixed(1)} с
+                          </button>
+                        ))}
+                    </div>
+                  </>
+                )}
                 {data.assets
                   .filter((a) => a.mime.startsWith("image/"))
                   .map((a) => (

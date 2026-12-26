@@ -16,6 +16,7 @@ import {
 import { Sharing, SignIn, receive, bindDevice, type Session } from "./Accounts";
 import { api, json, load, buckets, type List } from "./data";
 import { Capture, type Input } from "./Capture";
+import { useImports } from "./Imports";
 import { Tile } from "./Card";
 import { Reader } from "./Reader";
 import "@fontsource-variable/inter";
@@ -150,6 +151,12 @@ function Library({
   const count = shownCount;
   useEffect(() => setShownCount(100), [filter, group, space]);
   const refresh = () => setTick((t) => t + 1);
+  const { enqueue, panel } = useImports(space, shown, refresh);
+  const priorFocus = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!reader && priorFocus.current?.isConnected)
+      priorFocus.current.focus({ preventScroll: true });
+  }, [reader]);
   useEffect(() => {
     if (space !== "personal" || readOnly) return;
     let busy = false,
@@ -158,9 +165,7 @@ function Library({
       if (busy || closed) return;
       busy = true;
       try {
-        const draft = await receive(session, (id) => {
-          if (!closed) shown(id, false);
-        });
+        const draft = await receive(session, enqueue);
         if (draft && !closed) add(draft);
       } catch (e) {
         if (!closed) report((e as Error).message);
@@ -230,6 +235,7 @@ function Library({
     localStorage.setItem("muninn.view." + space, next ? "map" : "gallery");
   }
   function open(id: string) {
+    priorFocus.current = document.activeElement as HTMLElement;
     choose(id);
     read(id);
   }
@@ -290,7 +296,7 @@ function Library({
           .catch((e) => {
             if (live) setError(e.message);
           }),
-      105,
+      70,
     );
     return () => {
       live = false;
@@ -339,24 +345,43 @@ function Library({
           open(selected);
       }
     }
-    function paste(e: ClipboardEvent) {
-      if (reader || readOnly) return;
-      const file = e.clipboardData?.files[0],
-        text = e.clipboardData?.getData("text/plain");
-      if (!file && /INPUT|TEXTAREA/.test((e.target as HTMLElement).tagName))
+    function editable(target: EventTarget | null) {
+      return (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          !!target.closest(
+            "input,textarea,select,dialog,[contenteditable=true]",
+          ))
+      );
+    }
+    function take(e: ClipboardEvent | DragEvent, d: DataTransfer | null) {
+      if (
+        reader ||
+        capture ||
+        editingGroup ||
+        readOnly ||
+        editable(e.target) ||
+        !d
+      )
         return;
-      if (file || text) {
-        e.preventDefault();
-        add(file ? { files: Array.from(e.clipboardData!.files) } : { text });
-      }
+      const files = Array.from(d.files),
+        text =
+          d.getData("text/uri-list").split("\\n")[0] || d.getData("text/plain");
+      if (!files.length && !text.trim()) return;
+      e.preventDefault();
+      const input = files.length ? { files } : { text };
+      if (automatic) enqueue(input);
+      else add(input);
+    }
+    function paste(e: ClipboardEvent) {
+      take(e, e.clipboardData);
     }
     function drop(e: DragEvent) {
-      e.preventDefault();
-      if (!reader && !readOnly && e.dataTransfer?.files[0])
-        add({ files: Array.from(e.dataTransfer.files) });
+      if (!editable(e.target)) e.preventDefault();
+      take(e, e.dataTransfer);
     }
     function over(e: DragEvent) {
-      e.preventDefault();
+      if (!editable(e.target)) e.preventDefault();
     }
     window.addEventListener("keydown", keys);
     window.addEventListener("paste", paste);
@@ -368,7 +393,7 @@ function Library({
       window.removeEventListener("drop", drop);
       window.removeEventListener("dragover", over);
     };
-  }, [reader, capture, selected, collect, filtering]);
+  }, [reader, capture, selected, collect, filtering, editingGroup, automatic]);
   function shown(id: string, show: boolean) {
     add(null);
     refresh();
@@ -378,7 +403,6 @@ function Library({
     choose(id);
     if (show) read(id);
     else {
-      report("Сохранено");
       gallery.current?.scrollTo(0, 0);
       if (map) locate((t) => t + 1);
     }
@@ -437,6 +461,14 @@ function Library({
             <kbd>Ctrl K</kbd>
           )}
         </div>
+        {automatic && (
+          <span
+            className="cloud"
+            title="Авторазбор отправляет содержимое в облачную сессию ChatGPT"
+          >
+            Облако · Luna
+          </span>
+        )}
         <Sharing session={session} />
         <button className="primary add" onClick={() => add({})}>
           <Plus />
@@ -565,6 +597,46 @@ function Library({
                         ))}
                     </select>
                   </label>
+                  {!g.pinned &&
+                    !g.parent_id &&
+                    data.groups
+                      .filter(
+                        (x) =>
+                          x.id !== g.id &&
+                          !x.parent_id &&
+                          !x.pinned &&
+                          x.title !== "Недавние" &&
+                          x.title
+                            .toLowerCase()
+                            .split(/\s+/)
+                            .some(
+                              (t) =>
+                                t.length >= 4 &&
+                                g.title
+                                  .toLowerCase()
+                                  .includes(
+                                    t.slice(0, Math.max(4, t.length - 2)),
+                                  ),
+                            ),
+                      )
+                      .slice(0, 2)
+                      .map((x) => (
+                        <button
+                          className="plain"
+                          type="button"
+                          key={x.id}
+                          onClick={(event) => {
+                            const parent =
+                              event.currentTarget.form?.elements.namedItem(
+                                "parent",
+                              ) as HTMLSelectElement;
+                            parent.value = x.id;
+                            parent.focus();
+                          }}
+                        >
+                          Объединить с «{x.title}» как подгруппу
+                        </button>
+                      ))}
                   <label className="autoSetting">
                     <input
                       type="checkbox"
@@ -620,8 +692,8 @@ function Library({
         )}
       </div>
       {automatic && service && service.worker !== "ready" && (
-        <div role="alert">
-          Сохранение доступно.{" "}
+        <div className="pausedNotice">
+          Можно сохранять. Разбор на паузе.{" "}
           {(
             {
               offline: "Обработчик отключён",
@@ -657,7 +729,7 @@ function Library({
               automatic={automatic}
               initial={{}}
               space={space}
-              shown={shown}
+              enqueue={enqueue}
               demo={() => change("demo")}
             />
           </div>
@@ -806,12 +878,13 @@ function Library({
             key={capture.files?.map((f) => f.name).join() || capture.text}
             initial={capture}
             space={space}
-            shown={shown}
+            enqueue={enqueue}
             demo={() => change("demo")}
             onClose={() => add(null)}
           />
         </div>
       )}
+      {panel}
       {toast && <div role="status">{toast}</div>}
     </div>
   );

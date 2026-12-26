@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Clock3,
   Terminal,
@@ -27,17 +28,38 @@ export function Preview({ c, small = false }: { c: Card; small?: boolean }) {
           : tag === "design"
             ? PenTool
             : NotebookText;
-  return c.cover ? (
-    <img
-      className="cover"
-      loading="lazy"
-      src={root + "/assets/" + c.cover + "?size=" + (small ? 160 : 512)}
-      alt=""
-    />
-  ) : (
+  const [loaded, show] = useState(""),
+    [failed, fail] = useState("");
+  const src = root + "/assets/" + c.cover + "?size=" + (small ? 160 : 512);
+  const detail = c.excerpt?.trim().startsWith(c.title)
+    ? c.excerpt.trim().slice(c.title.length).trim()
+    : c.excerpt;
+  if (c.cover && failed !== src)
+    return (
+      <div className={"art" + (loaded === src ? " loaded" : "")}>
+        {loaded !== src && <small>Загрузка…</small>}
+        <img
+          key={src}
+          className={
+            "cover" +
+            (c.aspect && c.aspect < 0.55 && !c.video ? " document" : "")
+          }
+          loading="lazy"
+          src={src}
+          alt=""
+          onLoad={() => show(src)}
+          onError={() => fail(src)}
+        />
+      </div>
+    );
+  return (
     <div className={"cover " + tag}>
       <Icon size={22} />
-      <div>{c.excerpt || c.title}</div>
+      <div>
+        {failed === src
+          ? "Ошибка обложки"
+          : detail || (c.video || c.site ? "Без обложки" : "Заметка")}
+      </div>
     </div>
   );
 }
@@ -71,8 +93,15 @@ export function Tile({ c, small = false }: { c: Card; small?: boolean }) {
               {["queued", "running", "failed", "paused", "link_only"].includes(
                 c.state,
               )
-                ? status(c)
-                : ingredients || c.group_title}
+                ? c.state === "link_only" && c.site
+                  ? c.site.replace(/^www\./, "") + " · Ссылка сохранена"
+                  : status(c)
+                : [
+                    c.site?.replace(/^www\./, "") || (c.video ? "Видео" : ""),
+                    ingredients || c.group_title,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
             </div>
           </>
         )}

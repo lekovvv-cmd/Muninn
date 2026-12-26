@@ -36,6 +36,9 @@ export type Card = {
   group_title: string;
   excerpt: string;
   cover: string | null;
+  video?: boolean;
+  site?: string;
+  aspect?: number;
   minutes: number | null;
   composition: string;
   ingredients: Ingredient[] | null;
@@ -50,6 +53,7 @@ export type Card = {
   manual_links: string[];
 };
 export type Group = {
+  samples?: string[];
   pinned: boolean;
   version: number;
   parent_id?: string;
@@ -78,6 +82,7 @@ export type Full = Pick<
   "id" | "title" | "kind" | "state" | "revision" | "provider"
 > & {
   can_codex: boolean;
+  cover_id?: string;
   origin_info?: Origin;
   preparing?: boolean;
   source_url: string | null;
@@ -96,6 +101,8 @@ export type Full = Pick<
     id: string;
     seq: number;
     mime: string;
+    preview_only?: boolean;
+    cover_score?: number;
     frame_time: number | null;
   }[];
   placements: { title: string; group_id: string; is_primary: boolean }[];

@@ -1,4 +1,5 @@
 import "pixi.js/unsafe-eval";
+import { useMotion, MapOptions } from "./MapMotion";
 import {
   useEffect,
   useLayoutEffect,
@@ -81,9 +82,11 @@ function Surfaces({
       (navigator as Navigator & { deviceMemory?: number }).deviceMemory! <= 4,
   );
   const plane = useRef<HTMLCanvasElement>(null);
+  const hasLines = useRef(false);
   useLayoutEffect(() => {
     const canvas = plane.current;
-    if (!canvas) return;
+    if (!canvas || (!hasLines.current && !links.length)) return;
+    hasLines.current = links.length > 0;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const w = canvas.clientWidth,
@@ -94,22 +97,6 @@ function Surfaces({
     }
     ctx.clearRect(0, 0, w, h);
     const { x, y, z } = cam;
-    ctx.setLineDash([]);
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(32,87,71,.12)";
-    ctx.fillStyle = "rgba(32,87,71,.052)";
-    for (const a of areas) {
-      ctx.beginPath();
-      ctx.roundRect(
-        a.x * z + x - 12,
-        a.y * z + y - 12,
-        a.w * z + 24,
-        a.h * z + 24,
-        18,
-      );
-      ctx.fill();
-      ctx.stroke();
-    }
     ctx.lineWidth = 2;
     ctx.strokeStyle = "#205747";
     for (const l of links) {
@@ -204,8 +191,33 @@ function Surfaces({
   }, [gfx, areas, cam, links]);
   return (
     <div ref={host} className="surfaces" aria-hidden>
+      {light &&
+        areas.map((a) => (
+          <div
+            key={a.id}
+            className="areaTint"
+            style={{
+              width: a.w * cam.z + 24,
+              height: a.h * cam.z + 24,
+              transform:
+                "translate(" +
+                (a.x * cam.z + cam.x - 12) +
+                "px," +
+                (a.y * cam.z + cam.y - 12) +
+                "px)",
+            }}
+          />
+        ))}
       {light && (
-        <canvas ref={plane} style={{ width: "100%", height: "100%" }} />
+        <canvas
+          ref={plane}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+          }}
+        />
       )}
     </div>
   );
@@ -235,10 +247,13 @@ export default function World({
   const host = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const key = "muninn.camera.v1." + space;
-  const [cam, setCam] = useState<Camera>(
-    () =>
-      JSON.parse(localStorage.getItem(key) || "null") || { x: 0, y: 0, z: 0 },
-  );
+  const { cam, change: setCam, focus: fly, stop, coast } = useMotion(key);
+  const wheelMode = useRef(localStorage.getItem("muninn.wheel") || "auto");
+  const velocity = useRef({ x: 0, y: 0, t: 0 });
+  const refit = useRef(false);
+  const dragPosition = useRef<Card | undefined>(undefined);
+  const dragFrame = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(dragFrame.current), []);
   const history = useRef<Camera[]>([]),
     pointers = useRef(new Map<number, Point>()),
     spaceHeld = useRef(false),
@@ -298,7 +313,7 @@ export default function World({
     else if (follow) setFollow("");
   }, [peers, follow]);
   const [level, setLevel] = useState(0);
-  const [animate, setAnimate] = useState(false);
+
   const [windowData, setWindowData] = useState<{
     items: Card[];
     hits: Card[];
@@ -362,7 +377,8 @@ export default function World({
   const hitIds = useMemo(() => new Set(hits.map((c) => c.id)), [hits]);
   const areas = useMemo(() => {
     const map = new Map<string, Card[]>();
-    for (const c of items) {
+    for (const card of items) {
+      const c = moving?.id === card.id ? moving : card;
       if (!map.has(c.group_id)) map.set(c.group_id, []);
       map.get(c.group_id)!.push(c);
     }
@@ -393,8 +409,9 @@ export default function World({
       count: list.filter((c) => hitIds.has(c.id)).length,
       ...bounds(list),
     }));
-  }, [items, hitIds, large, groupData, initialHits, matches]);
+  }, [items, hitIds, large, groupData, initialHits, matches, moving]);
   const current =
+    moving ||
     items.find((c) => c.id === selected) ||
     initialHits.find((c) => c.id === selected) ||
     initial.find((c) => c.id === selected);
@@ -412,8 +429,7 @@ export default function World({
   function jump(next: Camera, remember = true) {
     if (remember && cam.z)
       history.current = [...history.current.slice(-24), cam];
-    setAnimate(true);
-    setCam(next);
+    fly(next);
   }
   function fit(list: Point[], remember = true, max = 1.2, min = 0.05) {
     if (!size.w || !list.length) return;
@@ -437,7 +453,7 @@ export default function World({
     else fit(all, false);
   }
   function zoom(p: Point, ratio: number, by: Point = { x: 0, y: 0 }) {
-    setAnimate(false);
+    stop();
     setCam((prev) => {
       const z = clamp(prev.z * ratio);
       return {
@@ -455,10 +471,24 @@ export default function World({
     resize.observe(el);
     function wheel(e: WheelEvent) {
       e.preventDefault();
+      setFollow("");
+      const m = wheelMode.current;
+      if (
+        !e.ctrlKey &&
+        !e.metaKey &&
+        (e.deltaX !== 0 ||
+          m === "pan" ||
+          (m === "auto" && e.deltaMode === 0 && Math.abs(e.deltaY) < 4))
+      ) {
+        setCam((c) => ({ ...c, x: c.x - e.deltaX, y: c.y - e.deltaY }));
+        return;
+      }
       const rect = el.getBoundingClientRect();
       zoom(
         { x: e.clientX - rect.x, y: e.clientY - rect.y },
-        Math.exp(-e.deltaY * 0.0017),
+        Math.exp(
+          -e.deltaY * (e.ctrlKey ? 0.008 : e.deltaMode === 1 ? 0.055 : 0.0017),
+        ),
       );
     }
     el.addEventListener("wheel", wheel, { passive: false });
@@ -484,11 +514,14 @@ export default function World({
     };
   }, []);
   useLayoutEffect(() => {
-    if (size.w && !cam.z && all.length) fit(all, false);
-  }, [size, items]);
+    if (size.w && size.h && (!cam.z || refit.current) && all.length) {
+      refit.current = false;
+      fit(all, false);
+    }
+  }, [size, items, groupData]);
   useEffect(() => {
     if (!cam.z) return;
-    localStorage.setItem(key, JSON.stringify(cam));
+
     const w = W * cam.z;
     setLevel((n) =>
       w >= 220 || (n === 2 && w >= 208)
@@ -507,7 +540,8 @@ export default function World({
   }, [focus, active, current, size]);
   const before = useRef<Camera | null>(null);
   useEffect(() => {
-    if (reading && current && !before.current) {
+    if (reading && current && size.w > 700 && !before.current) {
+      stop();
       before.current = cam;
       const left = current.x * cam.z + cam.x,
         top = current.y * cam.z + cam.y;
@@ -532,20 +566,22 @@ export default function World({
     suppress.current = false;
     if (e.button !== 0) return;
     const target = e.target as HTMLElement;
+    stop();
     if (target.closest(".mapTools,.groupLabel,.overview,.openSelected")) return;
+    velocity.current = { x: 0, y: 0, t: performance.now() };
     const id = target.closest<HTMLElement>("[data-card]")?.dataset.card;
     if (follow) setFollow("");
-    const item =
-      readOnly || spaceHeld.current
-        ? undefined
-        : items.find((c) => c.id === id);
+    const item = spaceHeld.current ? undefined : items.find((c) => c.id === id);
     const p = { x: e.clientX, y: e.clientY };
     pointers.current.set(e.pointerId, p);
     suppress.current = false;
-    setAnimate(false);
+    stop();
     if (pointers.current.size > 1) {
       clearTimeout(drag.current?.timer);
       drag.current = undefined;
+      dragPosition.current = undefined;
+      cancelAnimationFrame(dragFrame.current);
+      dragFrame.current = 0;
       setMoving(undefined);
       suppress.current = true;
       return;
@@ -608,20 +644,36 @@ export default function World({
     if (!d.moved) host.current!.setPointerCapture(e.pointerId);
     d.moved = true;
     suppress.current = true;
-    if (d.item && d.ready)
-      setMoving({
+    if (d.item && d.ready && !readOnly) {
+      dragPosition.current = {
         ...d.item,
         x: d.item.x + dx / cam.z,
         y: d.item.y + dy / cam.z,
-      });
-    else {
+      };
+      if (!dragFrame.current)
+        dragFrame.current = requestAnimationFrame(() => {
+          dragFrame.current = 0;
+          setMoving(dragPosition.current);
+        });
+    } else {
       const x = p.x - d.last.x,
         y = p.y - d.last.y;
+      const t = performance.now(),
+        dt = Math.max(8, t - velocity.current.t);
+      velocity.current = {
+        x: Math.min(3, Math.max(-3, x / dt)),
+        y: Math.min(3, Math.max(-3, y / dt)),
+        t,
+      };
       setCam((c) => ({ ...c, x: c.x + x, y: c.y + y }));
     }
     d.last = p;
   }
   async function up(e: PointerEvent<HTMLDivElement>) {
+    const moving = dragPosition.current;
+    cancelAnimationFrame(dragFrame.current);
+    dragFrame.current = 0;
+    dragPosition.current = undefined;
     if (moving && board.current?.readyState === 1) {
       board.current.send(
         JSON.stringify({ x: moving.x, y: moving.y, dragging: false }),
@@ -635,7 +687,10 @@ export default function World({
       setMoving(undefined);
       return;
     }
+    if (d?.moved && !moving && performance.now() - velocity.current.t < 60)
+      coast(velocity.current.x, velocity.current.y);
     if (d?.moved && moving) {
+      setMoving(moving);
       try {
         await api(
           "/items/" + moving.id + "/placement",
@@ -656,15 +711,79 @@ export default function World({
   }
   const z = cam.z;
   const visible = (c: Point, w = W, h = H) =>
-    c.x * z + cam.x < size.w * 2 &&
-    c.y * z + cam.y < size.h * 2 &&
-    (c.x + w) * z + cam.x > -size.w &&
-    (c.y + h) * z + cam.y > -size.h;
+    c.x * z + cam.x < size.w * 1.18 &&
+    c.y * z + cam.y < size.h * 1.18 &&
+    (c.x + w) * z + cam.x > -size.w * 0.18 &&
+    (c.y + h) * z + cam.y > -size.h * 0.18;
+  const stack = (a: { total: number }) =>
+    (level === 0 || (large && z * W < 86)) &&
+    (large || a.total > 3 || z * W < 70);
+  const tiny = level === 0 && z * W < 70;
+  const callbacks = useRef({ choose, open, fit });
+  callbacks.current = { choose, open, fit };
+  // Keep the content of each loaded region stable during camera transforms.
+  const nodes = useMemo(
+    () =>
+      new Map(
+        areas.map((a) => [
+          a.id,
+          stack(a)
+            ? null
+            : a.list.map((c) => {
+                const pos = c;
+                return (
+                  <button
+                    data-card={c.id}
+                    key={c.id}
+                    className={
+                      "tile node " +
+                      (selected === c.id ? "selected " : "") +
+                      (filtering ? (hitIds.has(c.id) ? "hit" : "dim") : "")
+                    }
+                    style={{
+                      transform: `translate(${pos.x}px, ${pos.y}px)`,
+                    }}
+                    onClick={(e) => {
+                      callbacks.current.choose(c.id);
+                      setMore(false);
+                      if (e.detail === 0) callbacks.current.open(c.id);
+                    }}
+                    onDoubleClick={() => callbacks.current.fit([c], true, 1.5)}
+                  >
+                    {tiny ? (
+                      <strong className="compact">{c.title}</strong>
+                    ) : (
+                      <NodeContent c={c} small={level < 2} />
+                    )}
+                  </button>
+                );
+              }),
+        ]),
+      ),
+    [areas, selected, filtering, hitIds, level, tiny, large, overview],
+  );
   const shown = areas.filter((a) => visible(a, a.w, a.h)).slice(0, 120);
   return (
     <div
-      className={"world " + (animate ? "animate" : "")}
-      onTransitionEnd={() => setAnimate(false)}
+      className="world"
+      tabIndex={0}
+      aria-label="Карта материалов"
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        const delta: Record<string, number[]> = {
+          ArrowLeft: [64, 0],
+          ArrowRight: [-64, 0],
+          ArrowUp: [0, 64],
+          ArrowDown: [0, -64],
+        };
+        if (delta[e.key]) {
+          e.preventDefault();
+          const [x, y] = delta[e.key];
+          setCam((c) => ({ ...c, x: c.x + x, y: c.y + y }));
+        }
+        if (["+", "-", "="].includes(e.key))
+          zoom({ x: size.w / 2, y: size.h / 2 }, e.key === "-" ? 0.8 : 1.25);
+      }}
       ref={host}
       data-camera={JSON.stringify(cam)}
       onPointerDown={down}
@@ -672,7 +791,7 @@ export default function World({
       onPointerUp={up}
       onPointerCancel={up}
       onClickCapture={(e) => {
-        if (suppress.current) {
+        if (suppress.current && e.detail !== 0) {
           suppress.current = false;
           e.stopPropagation();
         }
@@ -737,10 +856,13 @@ export default function World({
           <span>› {groupData.find((g) => g.id === crumb)?.title}</span>
         </div>
       )}
-      <Surfaces areas={shown} cam={cam} links={links} />
+      <Surfaces
+        areas={shown.filter((a) => !stack(a))}
+        cam={cam}
+        links={links}
+      />
       {shown.map((a) => {
-        const overview =
-          (level === 0 || (large && z * W < 86)) && (large || a.total > 3);
+        const overview = stack(a);
         const label =
           a.title + " · " + (filtering ? a.count + " из " : "") + a.total;
         return (
@@ -767,7 +889,13 @@ export default function World({
               {label}
               {overview && (
                 <div>
-                  {a.list.slice(0, 3).map((c) => (
+                  {(
+                    groupData
+                      .find((g) => g.id === a.id)
+                      ?.samples?.map(
+                        (cover) => ({ id: cover, cover }) as Card,
+                      ) || a.list.slice(0, 3)
+                  ).map((c) => (
                     <Preview key={c.id} c={c} small />
                   ))}
                 </div>
@@ -780,44 +908,27 @@ export default function World({
                   transform: `translate(${cam.x}px, ${cam.y}px) scale(${z})`,
                 }}
               >
-                {a.list
-                  .filter((c) => visible(c))
-                  .map((c) => {
-                    const pos = moving?.id === c.id ? moving : c;
-                    return (
-                      <button
-                        data-card={c.id}
-                        key={c.id}
-                        className={
-                          "tile node " +
-                          (selected === c.id ? "selected " : "") +
-                          (filtering ? (hitIds.has(c.id) ? "hit" : "dim") : "")
-                        }
-                        style={{
-                          transform: `translate(${pos.x}px, ${pos.y}px)`,
-                        }}
-                        onClick={(e) => {
-                          choose(c.id);
-                          setMore(false);
-                          if (e.detail === 0) open(c.id);
-                        }}
-                        onDoubleClick={() => fit([c], true, 1.5)}
-                      >
-                        {level === 0 ? (
-                          <strong className="compact">{c.title}</strong>
-                        ) : (
-                          <NodeContent c={c} small={level < 2} />
-                        )}
-                      </button>
-                    );
-                  })}
+                {nodes.get(a.id)}
               </div>
             )}
           </div>
         );
       })}
       {current && (
-        <div className="openSelected">
+        <div
+          className="openSelected"
+          style={{
+            left: Math.max(
+              86,
+              Math.min(size.w - 86, (current.x + W / 2) * z + cam.x),
+            ),
+            top: Math.max(
+              10,
+              Math.min(size.h - 116, (current.y + H) * z + cam.y + 9),
+            ),
+            bottom: "auto",
+          }}
+        >
           <button className="primary" onClick={() => open(current.id)}>
             {current.pinned && <Pin />}Открыть
           </button>
@@ -832,6 +943,16 @@ export default function World({
         </div>
       )}
       <div className="mapTools left">
+        <MapOptions
+          space={space}
+          readOnly={readOnly}
+          wheel={wheelMode}
+          report={report}
+          updated={() => {
+            refit.current = true;
+            refresh();
+          }}
+        />
         <button title="Назад" aria-label="Назад" onClick={back}>
           <ArrowLeft />
         </button>

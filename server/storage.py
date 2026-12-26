@@ -36,8 +36,17 @@ class BlobStore:
     def __init__(self):
         self.created = []
 
-    def add(self, db, item_id, data, frame_time=None, defer=False):
-        from media import frames, video_type
+    def add(
+        self,
+        db,
+        item_id,
+        data,
+        frame_time=None,
+        defer=False,
+        preview_only=False,
+        end=False,
+    ):
+        from media import cover_quality, frames, video_type
 
         mime = video_type(data)
         if mime:
@@ -47,8 +56,23 @@ class BlobStore:
             self.created.append(key)
             (ROOT / key).write_bytes(data)
             self.register(db, item_id, key, mime, data, None)
+            seen = []
             for seconds, frame in samples:
-                self.add(db, item_id, frame, seconds)
+                # Keep every proof frame, but omit look-alikes from automatic cover selection.
+                with Image.open(BytesIO(frame)) as image:
+                    thumb = image.convert("L").resize((24, 16)).tobytes()
+                repeated = any(
+                    sum(abs(a - b) for a, b in zip(old, thumb)) < len(thumb) * 3
+                    for old in seen
+                )
+                seen.append(thumb)
+                self.add(
+                    db,
+                    item_id,
+                    frame,
+                    seconds,
+                    end=repeated or (len(samples) > 2 and seconds == samples[-1][0]),
+                )
             return
 
         check(len(data) <= LIMIT, "Файл больше 15 МиБ", 413)
@@ -63,7 +87,13 @@ class BlobStore:
                 im.verify()
             with Image.open(BytesIO(data)) as im:
                 preview = ImageOps.exif_transpose(im).convert("RGB")
+                aspect = preview.width / preview.height
                 preview.thumbnail((512, 512))
+                score = (
+                    (-1.0 if end else cover_quality(preview))
+                    if frame_time is not None
+                    else (0.0 if preview_only else 1000.0)
+                )
         except HTTPException:
             raise
         except Exception:  # noqa: BLE001 — граница декодера недоверенного файла
@@ -77,6 +107,18 @@ class BlobStore:
             preview.thumbnail((size, size))
             preview.save(ROOT / f"{key}.{size}", "WEBP", quality=83, method=0)
         self.register(db, item_id, key, mime, data, frame_time)
+        asset = db.execute(
+            "UPDATE assets SET aspect=%s,cover_score=%s,preview_only=%s WHERE storage_key=%s RETURNING id",
+            (aspect, score, preview_only, key),
+        ).fetchone()
+        if score < 0:
+            return asset["id"]
+        db.execute(
+            """UPDATE items SET cover_id=%s WHERE id=%s AND NOT cover_manual
+            AND (cover_id IS NULL OR %s>=coalesce((SELECT cover_score FROM assets WHERE id=items.cover_id),-2))""",
+            (asset["id"], item_id, score),
+        )
+        return asset["id"]
 
     @staticmethod
     def register(db, item_id, key, mime, data, frame_time):

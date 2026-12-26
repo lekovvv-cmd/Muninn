@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Copy, X, Users, Trash2, Bird } from "lucide-react";
-import { api, json, fileBody, Failure } from "./data";
+import { api, json } from "./data";
 import type { Input } from "./Capture";
 export type Session = {
   role: "owner" | "phone" | "editor" | "viewer" | "unpaired";
@@ -28,7 +28,7 @@ export async function bindDevice(session: Session) {
 }
 export async function receive(
   session: Session,
-  onSaved: (id: string) => void,
+  enqueue: (input: Input) => void,
 ): Promise<Input | null> {
   if (!("caches" in window) || !["phone", "owner"].includes(session.role))
     return null;
@@ -55,37 +55,7 @@ export async function receive(
       device: session.id,
     };
     if (!session.automatic || res.headers.get("X-Auto") !== "1") return input;
-    let last = "";
-    try {
-      for (let i = 0; i < Math.max(files.length, 1); i++) {
-        const file = files[i];
-        const url = text.match(/https?:\/\/[^\s]+/i)?.[0];
-        const saved = await api<{ id: string }>(
-          "/spaces/personal/items?provider=auto",
-          {
-            method: "POST",
-            headers: {
-              "Idempotency-Key": path + "-" + i,
-              "X-Muninn-Device": session.id,
-              ...(file ? {} : { "Content-Type": "application/json" }),
-            },
-            body: file
-              ? fileBody(file)
-              : JSON.stringify(url ? { url } : { text }),
-          },
-        );
-        last = saved.id;
-      }
-    } catch (e) {
-      if (e instanceof Failure && e.duplicate) {
-        onSaved(e.duplicate);
-        return input;
-      }
-      throw new Error("Черновик на устройстве. " + (e as Error).message);
-    }
-    await cache.delete(key);
-    if (location.search.includes("draft=")) history.replaceState(null, "", "/");
-    onSaved(last);
+    enqueue(input);
   }
   return null;
 }

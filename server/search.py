@@ -193,20 +193,41 @@ def match(fields, filters):
 SELECT = """SELECT i.id,i.state,i.origin_info,i.preparing,(SELECT error_code FROM jobs j WHERE j.item_id=i.id AND j.input_revision=i.input_revision) error_code,i.kind,i.title,i.revision,i.provider,left(i.raw_text,400) excerpt,
     i.fields->'minutes' AS minutes,i.fields->'ingredients' AS ingredients,i.fields->>'composition' composition,
     p.x,p.y,p.group_id,p.pinned,p.version,g.title AS group_title,
-    (SELECT a.id FROM assets a WHERE a.item_id=i.id AND a.mime LIKE 'image/%%' ORDER BY seq DESC LIMIT 1) cover,
+    coalesce(i.cover_id,(SELECT a.id FROM assets a WHERE a.item_id=i.id AND a.cover_score IS NULL AND a.mime LIKE 'image/%%' ORDER BY seq LIMIT 1)) cover,
+    (SELECT a.aspect FROM assets a WHERE a.id=i.cover_id) aspect,
+    split_part(i.source_url,'/',3) site,
+    EXISTS(SELECT FROM assets a WHERE a.item_id=i.id AND a.mime LIKE 'video/%%') video,
     ARRAY(SELECT group_id FROM placements r WHERE r.item_id=i.id AND NOT r.is_primary) related,
     ARRAY(SELECT group_id FROM placements r WHERE r.item_id=i.id AND NOT r.is_primary AND r.manual) manual_links
     FROM items i JOIN placements p ON i.id=p.item_id AND p.is_primary JOIN groups g ON g.id=p.group_id
     WHERE i.space_id=%s """
 
 
+# One read-only entry per built-in space. PostgreSQL snapshots change on
+# committed writes, including edits from another session or the worker.
+# Never reuse this data in transactions that have made their own writes.
+_group_cache = {}
+
+
 def groups(db, s):
-    return db.execute(
-        """SELECT g.*,count(p.item_id) AS count,count(p.item_id) FILTER (WHERE p.is_primary) AS main_count,
-        min(p.x) FILTER(WHERE p.is_primary) AS x0,min(p.y) FILTER(WHERE p.is_primary) AS y0,max(p.x) FILTER(WHERE p.is_primary) AS x1,max(p.y) FILTER(WHERE p.is_primary) AS y1 FROM groups g LEFT JOIN placements p ON p.group_id=g.id
+    key = None
+    if s in {"personal", "shared", "demo"}:
+        snapshot = db.execute("""SELECT current_schema() AS namespace, pg_current_snapshot()::text AS version
+            WHERE pg_current_xact_id_if_assigned() IS NULL""").fetchone()
+        if snapshot:
+            key = (db.info.dbname, snapshot["namespace"], snapshot["version"])
+            prev = _group_cache.get(s)
+            if prev and prev[0] == key:
+                return prev[1]
+    result = db.execute(
+        """SELECT g.*,(array_agg(i.cover_id) FILTER(WHERE p.is_primary AND i.cover_id IS NOT NULL))[1:3] AS samples,count(p.item_id) AS count,count(p.item_id) FILTER (WHERE p.is_primary) AS main_count,
+        min(p.x) FILTER(WHERE p.is_primary) AS x0,min(p.y) FILTER(WHERE p.is_primary) AS y0,max(p.x) FILTER(WHERE p.is_primary) AS x1,max(p.y) FILTER(WHERE p.is_primary) AS y1 FROM groups g LEFT JOIN placements p ON p.group_id=g.id LEFT JOIN items i ON i.id=p.item_id AND i.space_id=g.space_id AND i.cover_id IS NOT NULL
         WHERE g.space_id=%s GROUP BY g.id ORDER BY g.title""",
         (s,),
     ).fetchall()
+    if key:
+        _group_cache[s] = (key, result)
+    return result
 
 
 def metadata(q):

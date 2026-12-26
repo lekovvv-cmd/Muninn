@@ -5,6 +5,7 @@ import os
 import threading
 import time
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import media
 import pipeline
@@ -53,39 +54,48 @@ def speech(key):
 
 def prepare():
     with transaction() as (db, _):
-        row = db.execute("""SELECT i.id,i.input_revision,i.source_url,i.raw_text,a.storage_key,a.mime FROM items i
+        row = db.execute("""SELECT i.id,i.input_revision,i.source_url,i.raw_text,i.origin_info,a.storage_key,a.mime FROM items i
         LEFT JOIN LATERAL (SELECT storage_key,mime FROM assets WHERE item_id=i.id AND mime LIKE 'video/%%' ORDER BY seq DESC LIMIT 1) a ON true
         WHERE preparing AND space_id='personal' AND provider='local_codex'
         AND (SELECT automatic FROM preferences WHERE space_id='personal') ORDER BY created_at LIMIT 1""").fetchone()
     if not row:
         return False
-    info = {}
+    info = dict(row["origin_info"]) if row["storage_key"] else {}
+    info.pop("issue", None)
     started = time.perf_counter()
     caption = row["raw_text"]
     frames = []
+    video = None
     try:
-        if row["storage_key"]:
-            info["media"] = "video"
-            data = (storage.ROOT / row["storage_key"]).read_bytes()
-            with vectors._lock:
-                frames = media.frames(data, row["mime"], adaptive=True)
-            del data
-            info["frames"] = len(frames)
-            if not caption:
-                try:
-                    caption = speech(row["storage_key"])
-                    info["speech"] = "recognized" if caption else "silent"
-                except HTTPException:
-                    info["speech"] = "unavailable"
-        elif row["source_url"]:
+        if row["source_url"] and not row["storage_key"]:
             info["media"] = "link"
             caption = media.fetch_text(row["source_url"], info)
+            video = info.pop("_video", None)
+        if video or row["storage_key"]:
+            data = video or (storage.ROOT / row["storage_key"]).read_bytes()
+            with vectors._lock:
+                frames = media.frames(data, media.video_type(data), adaptive=True)
+            info.update(media="video", frames=len(frames))
+            try:
+                if video:
+                    with NamedTemporaryFile() as tmp:
+                        tmp.write(video)
+                        tmp.flush()
+                        spoken = speech(tmp.name)
+                else:
+                    spoken = speech(row["storage_key"])
+                info["speech"] = "recognized" if spoken else "silent"
+                if spoken:
+                    caption = ((caption + "\n\nРечь\n") if caption else "") + spoken
+            except HTTPException:
+                info["speech"] = "unavailable"
     except (HTTPException, OSError, ValueError) as exc:
         info["issue"] = (
             str(exc.detail)
             if isinstance(exc, HTTPException)
             else "Не удалось открыть источник"
         )
+    poster = info.pop("_poster", None)
     if stop_event.is_set():
         return False
     with transaction() as (db, store):
@@ -96,14 +106,41 @@ def prepare():
         if not current or not automatic(db):
             return False
         i = row["id"]
+        if video and frames:
+            store.add(db, i, video, defer=True)
+        if (
+            poster
+            and not db.execute(
+                "SELECT id FROM assets WHERE item_id=%s AND preview_only", (i,)
+            ).fetchone()
+        ):
+            try:
+                store.add(db, i, poster, preview_only=True)
+                info["poster"] = True
+            except HTTPException:
+                info["poster"] = False
         for seconds, frame in frames:
-            store.add(db, i, frame, seconds)
+            store.add(
+                db, i, frame, seconds, end=len(frames) > 2 and seconds == frames[-1][0]
+            )
+        title = info.get("title")
+        if title:
+            db.execute(
+                "UPDATE items SET title=%s WHERE id=%s AND NOT EXISTS(SELECT 1 FROM corrections WHERE item_id=%s AND field_path='title')",
+                (title, i, i),
+            )
         usable = bool(frames or caption)
         state = "queued" if usable else ("link_only" if row["source_url"] else "failed")
         db.execute(
             """UPDATE items SET state=%s,preparing=false,origin_info=%s,raw_text=%s,
             revision=revision+1,embedding=NULL,search=search||to_tsvector('russian',%s) WHERE id=%s""",
-            (state, Jsonb(info), caption or None, caption or "", i),
+            (
+                state,
+                Jsonb(info),
+                caption or None,
+                (title or "") + " " + (caption or ""),
+                i,
+            ),
         )
         if usable:
             pipeline.queue_job(

@@ -63,7 +63,7 @@ try{
  console.log("phone checked");await c.setOffline(true)
  await share(text)
  await expect(p.getByText(/Черновик сохранён на устройстве/)).toBeVisible({timeout:15000})
- console.log("offline");await p.screenshot({path:"docs/night/offline.png"})
+ console.log("offline");await p.screenshot({path:"docs/m4/offline.png"})
  assert.equal((await json("spaces/personal/items")).total,initial)
  const saved=p.waitForResponse(r=>r.request().method()==="POST"&&r.url().includes("spaces/personal/items"))
  await c.setOffline(false)
@@ -75,7 +75,7 @@ try{
  await p.reload()
  await expect(p.getByText(text).first()).toBeVisible()
  assert.equal((await json("spaces/personal/items")).total,initial+1)
- await p.screenshot({path:"docs/night/mobile.png"})
+ await p.screenshot({path:"docs/m4/mobile.png"})
  for(const [text,file] of [["https://127.0.0.1/closed",null],["",".runtime/20.png"],["",".runtime/test.mp4"]]){
    const res=p.waitForResponse(r=>r.request().method()==="POST"&&r.url().includes("spaces/personal/items"))
    await share(text,file)

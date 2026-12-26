@@ -1,260 +1,30 @@
 """Входящие источники. Никаких браузерных cookies, скриптов или автоматических переходов."""
 
-import http.client
-import ipaddress
-import json
-import re
-import socket
-import time
-from html.parser import HTMLParser
 from io import BytesIO
-from urllib.parse import quote, urljoin, urlsplit
 
 import av
 from fastapi import HTTPException
-from PIL import ImageChops, ImageStat
+from links import Text, address, fetch_text
+from PIL import ImageChops, ImageFilter, ImageStat
 from storage import check
 
-
-class Text(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.hidden = None
-        self.content = []
-        self.caption = []
-        self.tracks = []
-        self.title = []
-
-    def handle_starttag(self, tag, attrs):
-        if self.hidden:
-            return
-        if tag in {
-            "script",
-            "style",
-            "noscript",
-            "svg",
-            "template",
-            "iframe",
-            "nav",
-            "footer",
-            "title",
-        }:
-            self.hidden = tag
-        if tag == "track":
-            a = dict(attrs)
-            if a.get("kind") in ("subtitles", "captions") and a.get("src"):
-                self.tracks.append(a["src"])
-        if tag == "meta":
-            a = dict(attrs)
-            if (a.get("property") or a.get("name")) in (
-                "og:description",
-                "description",
-                "twitter:description",
-            ) and a.get("content"):
-                self.caption.append(a["content"])
-
-    def handle_endtag(self, tag):
-        if tag == self.hidden:
-            self.hidden = None
-
-    def handle_data(self, data):
-        if self.hidden == "title":
-            self.title.append(data.strip())
-        if not self.hidden and data.strip():
-            self.content.append(data.strip())
-
-    def result(self):
-        clean = "\n".join(
-            dict.fromkeys(x.strip() for x in self.caption + self.content)
-        ).replace("\x00", "")
-        check(
-            len(clean) >= 35,
-            "На странице нет доступного описания. Добавьте скриншот или текст.",
-        )
-        return clean[:24000]
+__all__ = ["Text", "address", "cover_quality", "fetch_text", "frames", "video_type"]
 
 
-def address(host):
-    addresses = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
-    for entry in addresses:
-        ip = ipaddress.ip_address(entry[4][0])
-        check(
-            ip.version == 4
-            and ip.is_global
-            and not ip.is_multicast
-            or ip.version == 6
-            and ip.is_global
-            and not ip.is_multicast
-            and not ip.ipv4_mapped
-            and not ip.sixtofour
-            and not ip.teredo
-            and ip not in ipaddress.ip_network("64:ff9b::/96"),
-            "Локальные и служебные адреса недоступны",
-        )
-    return addresses[0][4][0]
-
-
-def fetch_text(url, info=None, track=False, oembed=False):
-    deadline = time.monotonic() + 14
-    try:
-        for _ in range(4):
-            parts = urlsplit(url)
-            check(
-                parts.scheme == "https"
-                and parts.hostname
-                and not parts.username
-                and not parts.password
-                and parts.port in (None, 443)
-                and "%" not in parts.hostname
-                and len(url) < 4096,
-                "Для импорта нужна открытая страница HTTPS",
-            )
-            host = parts.hostname.encode("idna").decode("ascii")
-            if info is not None and not oembed and parts.scheme == "https":
-                # Only a recognised public permalink is passed to the platform's own endpoint.
-                if host in ("www.tiktok.com", "tiktok.com") and re.fullmatch(
-                    r"/@[A-Za-z0-9._]+/video/[0-9]+/?", parts.path
-                ):
-                    try:
-                        title = fetch_text(
-                            "https://www.tiktok.com/oembed?url=https://www.tiktok.com"
-                            + parts.path,
-                            oembed=True,
-                        )
-                        if title:
-                            info.update(
-                                site=host,
-                                title=title[:200],
-                                description=True,
-                                via="oEmbed",
-                            )
-                            return title
-                    except HTTPException:
-                        pass
-                if host in ("youtube.com", "www.youtube.com", "youtu.be"):
-                    from urllib.parse import parse_qs
-
-                    video = (
-                        parts.path.strip("/")
-                        if host == "youtu.be"
-                        else parse_qs(parts.query).get("v", [""])[0]
-                    )
-                    if re.fullmatch(r"[a-zA-Z0-9_-]{11}", video):
-                        try:
-                            title = fetch_text(
-                                "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="
-                                + video,
-                                oembed=True,
-                            )
-                            if title:
-                                info.update(
-                                    site=host,
-                                    title=title[:200],
-                                    description=False,
-                                    via="oEmbed",
-                                )
-                                return title
-                        except HTTPException:
-                            pass
-            ip = address(host)
-            # TLS проверяет исходное имя, TCP работает с уже проверенным адресом.
-            conn = http.client.HTTPSConnection(host, timeout=4)
-            conn._create_connection = lambda addr, timeout, source, ip=ip: (
-                socket.create_connection((ip, 443), timeout)
-            )
-            try:
-                path = quote(parts.path or "/", safe="/%:@,;=+~")
-                if parts.query:
-                    path += "?" + quote(parts.query, safe="?%&=:/,+;@")
-                conn.request(
-                    "GET",
-                    path,
-                    headers={
-                        "User-Agent": "Muninn/2",
-                        "Accept": "application/json"
-                        if oembed
-                        else "text/html,text/plain,text/vtt",
-                    },
-                )
-                res = conn.getresponse()
-                if res.status in (301, 302, 303, 307, 308):
-                    url = urljoin(url, res.getheader("Location", ""))
-                    continue
-                check(res.status == 200, "Страница недоступна или требует входа")
-                kind = res.headers.get_content_type()
-                check(
-                    (
-                        kind in ("text/html", "text/plain")
-                        or (oembed and kind == "application/json")
-                        or (track and kind == "text/vtt")
-                    )
-                    and res.getheader("Content-Encoding", "identity") == "identity",
-                    "Страница не содержит открытого текста",
-                )
-                buf = bytearray()
-                while chunk := res.read1(65536):
-                    check(
-                        len(buf) + len(chunk) <= 2_000_000
-                        and time.monotonic() < deadline,
-                        "Страница слишком большая или загружается слишком долго",
-                    )
-                    buf.extend(chunk)
-                charset = res.headers.get_content_charset() or "utf-8"
-                check(
-                    charset in ("utf-8", "windows-1251", "iso-8859-1", "us-ascii"),
-                    "Неизвестная кодировка",
-                )
-                raw = buf.decode(charset, errors="replace")
-                if oembed:
-                    payload = json.loads(raw)
-                    check(
-                        isinstance(payload, dict)
-                        and isinstance(payload.get("title"), str),
-                        "Нет открытых метаданных",
-                    )
-                    return payload["title"].strip().replace(chr(0), "")[:2000]
-                parser = Text()
-                if kind == "text/plain":
-                    parser.handle_data(raw)
-                else:
-                    parser.feed(raw)
-                if track:
-                    return raw[:16000].replace(chr(0), "")
-                if info is not None:
-                    info["site"] = host
-                    info["title"] = " ".join(parser.title)[:200]
-                    info["description"] = bool(parser.caption)
-                    if parser.tracks:
-                        try:
-                            subs = fetch_text(
-                                urljoin(url, parser.tracks[0]), track=True
-                            )
-                            if subs.strip():
-                                info["subtitles"] = True
-                                parser.caption.insert(0, subs)
-                        except HTTPException:
-                            info["subtitles"] = False
-                    if any(
-                        host == domain or host.endswith("." + domain)
-                        for domain in (
-                            "youtube.com",
-                            "youtu.be",
-                            "tiktok.com",
-                            "instagram.com",
-                        )
-                    ):
-                        parser.content.clear()
-                    info["article"] = bool(parser.content)
-                return parser.result()
-            finally:
-                conn.close()
-    except HTTPException:
-        raise
-    except (ValueError, OSError, http.client.HTTPException, UnicodeError, IndexError):
-        check(
-            False, "Не удалось получить страницу. Попробуйте позже или добавьте текст."
-        )
-    check(False, "Слишком много перенаправлений")
+def cover_quality(im):
+    thumb = im.convert("L")
+    thumb.thumbnail((240, 240))
+    stats = ImageStat.Stat(thumb)
+    mean = stats.mean[0]
+    if mean < 24 or mean > 249 or stats.stddev[0] < 7:
+        return -1.0
+    edge = thumb.filter(ImageFilter.FIND_EDGES)
+    if min(edge.size) > 6:
+        edge = edge.crop((2, 2, edge.width - 2, edge.height - 2))
+    focus = ImageStat.Stat(edge).stddev[0]
+    if focus < 7:
+        return -1.0
+    return focus * min(1.0, mean / 80, (255 - mean) / 65)
 
 
 def video_type(data):

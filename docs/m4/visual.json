@@ -1,0 +1,1045 @@
+{
+  "old": {
+    "model": "gpt-6-luna",
+    "elapsed": 33.69,
+    "cases": [
+      {
+        "title": "Архитектура — заметки практикума",
+        "summary": "Заметки практикума по архитектуре.",
+        "topics": [
+          "архитектура",
+          "практикум"
+        ],
+        "proposal": null,
+        "topic": "Архитектура",
+        "image": false,
+        "expected": "Архитектура",
+        "candidate": true,
+        "pre": true,
+        "model": "Архитектура",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Ботаника — заметки практикума",
+        "summary": "Заметки практикума по ботанике.",
+        "topics": [
+          "ботаника",
+          "практикум"
+        ],
+        "proposal": null,
+        "topic": "Ботаника",
+        "image": false,
+        "expected": "Ботаника",
+        "candidate": true,
+        "pre": true,
+        "model": "Ботаника",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Вязание — заметки практикума",
+        "summary": "Заметки практикума по вязанию.",
+        "topics": [
+          "вязание",
+          "практикум"
+        ],
+        "proposal": null,
+        "topic": "Вязание",
+        "image": false,
+        "expected": "Вязание",
+        "candidate": true,
+        "pre": true,
+        "model": "Вязание",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Гитара — заметки практикума",
+        "summary": "Заметки практикума по гитаре.",
+        "topics": [
+          "гитара",
+          "практикум"
+        ],
+        "proposal": null,
+        "topic": "Гитара",
+        "image": false,
+        "expected": "Гитара",
+        "candidate": true,
+        "pre": true,
+        "model": "Гитара",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Дизайн — заметки практикума",
+        "summary": "Заметки практикума по дизайну.",
+        "topics": [
+          "дизайн",
+          "практикум"
+        ],
+        "proposal": null,
+        "topic": "Дизайн",
+        "image": false,
+        "expected": "Дизайн",
+        "candidate": true,
+        "pre": true,
+        "model": "Дизайн",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Зоология — заметки практикума",
+        "summary": "Заметки практикума по зоологии.",
+        "topics": [
+          "зоология",
+          "практикум"
+        ],
+        "proposal": null,
+        "topic": "Зоология",
+        "image": false,
+        "expected": "Зоология",
+        "candidate": true,
+        "pre": true,
+        "model": "Зоология",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "История — заметки практикума",
+        "summary": "Заметки практикума по истории.",
+        "topics": [
+          "история",
+          "практикум"
+        ],
+        "proposal": null,
+        "topic": "История",
+        "image": false,
+        "expected": "История",
+        "candidate": true,
+        "pre": true,
+        "model": "История",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Керамика — заметки практикума",
+        "summary": "Заметки практикума по керамике.",
+        "topics": [
+          "керамика",
+          "практикум"
+        ],
+        "proposal": null,
+        "topic": "Керамика",
+        "image": false,
+        "expected": "Керамика",
+        "candidate": true,
+        "pre": true,
+        "model": "Керамика",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Литература — заметки практикума",
+        "summary": "Заметки практикума по литературе.",
+        "topics": [
+          "литература",
+          "практикум"
+        ],
+        "proposal": null,
+        "topic": "Литература",
+        "image": false,
+        "expected": "Литература",
+        "candidate": true,
+        "pre": true,
+        "model": "Литература",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Математика — заметки практикума",
+        "summary": "Заметки практикума по математике.",
+        "topics": [
+          "математика",
+          "практикум"
+        ],
+        "proposal": null,
+        "topic": "Математика",
+        "image": false,
+        "expected": "Математика",
+        "candidate": true,
+        "pre": true,
+        "model": "Математика",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Привод манипулятора",
+        "summary": "Подбор сервопривода для захвата и настройка нейтрального положения.",
+        "topics": [
+          "робототехника",
+          "сервопривод",
+          "манипулятор"
+        ],
+        "proposal": "Робототехника",
+        "topic": "Робототехника",
+        "image": true,
+        "expected": "Робототехника",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Высадка рассады",
+        "summary": "Мульчирование грядок и проверка капельного полива.",
+        "topics": [
+          "садоводство",
+          "рассада",
+          "полив"
+        ],
+        "proposal": null,
+        "topic": "Садоводство",
+        "image": true,
+        "expected": "Садоводство",
+        "candidate": false,
+        "pre": false,
+        "model": "Ботаника",
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Переход через перевал",
+        "summary": "Подготовка палаток и отметка стоянок на маршруте.",
+        "topics": [
+          "поход",
+          "маршрут",
+          "кемпинг"
+        ],
+        "proposal": "Туризм и походы",
+        "topic": "Туризм",
+        "image": true,
+        "expected": "Туризм",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Оптика для портрета",
+        "summary": "Контроль резкости глаз и боке при съёмке на открытой диафрагме.",
+        "topics": [
+          "фотография",
+          "портрет",
+          "оптика"
+        ],
+        "proposal": "Фотография",
+        "topic": "Фотография",
+        "image": true,
+        "expected": "Фотография",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Лабораторный журнал",
+        "summary": "Проверка кислотности раствора индикаторной бумагой.",
+        "topics": [
+          "химия",
+          "раствор",
+          "кислотность"
+        ],
+        "proposal": "Химия",
+        "topic": "Химия",
+        "image": true,
+        "expected": "Химия",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Сечение детали",
+        "summary": "Оформление выносных линий и размеров на листе А3 в масштабе 1:5.",
+        "topics": [
+          "черчение",
+          "технический рисунок",
+          "масштаб"
+        ],
+        "proposal": "Черчение",
+        "topic": "Чертежи",
+        "image": true,
+        "expected": "Чертежи",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Ладейный эндшпиль",
+        "summary": "Изучение позиции Филидора и отсечения короля по шестой горизонтали.",
+        "topics": [
+          "шахматы",
+          "эндшпиль",
+          "ладья"
+        ],
+        "proposal": "Шахматы",
+        "topic": "Шахматы",
+        "image": true,
+        "expected": "Шахматы",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Отладка платы",
+        "summary": "Проверка номиналов резисторов и полярности конденсатора.",
+        "topics": [
+          "электроника",
+          "печатная плата",
+          "компоненты"
+        ],
+        "proposal": "Электроника",
+        "topic": "Электроника",
+        "image": true,
+        "expected": "Электроника",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Серебряное кольцо",
+        "summary": "Подбор оправы для камня и полировка шинki кольца.",
+        "topics": [
+          "ювелирное дело",
+          "кольцо",
+          "обработка металла"
+        ],
+        "proposal": "Ювелирное дело",
+        "topic": "Ювелирка",
+        "image": true,
+        "expected": "Ювелирка",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Выход из марины",
+        "summary": "Поднять грот и стаксель, потренировать поворот оверштаг.",
+        "topics": [
+          "парусный спорт",
+          "паруса",
+          "манёвр"
+        ],
+        "proposal": "Парусный спорт",
+        "topic": "Яхтинг",
+        "image": true,
+        "expected": "Яхтинг",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Энтомология — заметки практикума",
+        "summary": "Заметки практикума по энтомологии.",
+        "topics": [
+          "энтомология",
+          "зоология",
+          "практикум"
+        ],
+        "proposal": null,
+        "topic": "Энтомология",
+        "image": false,
+        "expected": "Раздел 20",
+        "candidate": false,
+        "pre": true,
+        "model": "Зоология",
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Языки — заметки практикума",
+        "summary": "Заметки практикума по изучению языков.",
+        "topics": [
+          "языки",
+          "лингвистика",
+          "практикум"
+        ],
+        "proposal": "Языки и лингвистика",
+        "topic": "Языки",
+        "image": false,
+        "expected": "Раздел 21",
+        "candidate": false,
+        "pre": true,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Экология — заметки практикума",
+        "summary": "Заметки практикума по экологии.",
+        "topics": [
+          "экология",
+          "окружающая среда",
+          "практикум"
+        ],
+        "proposal": "Экология",
+        "topic": "Экология",
+        "image": false,
+        "expected": "Раздел 22",
+        "candidate": false,
+        "pre": true,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Экономика — заметки практикума",
+        "summary": "Заметки практикума по экономике.",
+        "topics": [
+          "экономика",
+          "практикум"
+        ],
+        "proposal": "Экономика",
+        "topic": "Экономика",
+        "image": false,
+        "expected": "Раздел 23",
+        "candidate": false,
+        "pre": true,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Энергетика — заметки практикума",
+        "summary": "Заметки практикума по энергетике.",
+        "topics": [
+          "энергетика",
+          "практикум"
+        ],
+        "proposal": "Энергетика",
+        "topic": "Энергетика",
+        "image": false,
+        "expected": "Раздел 24",
+        "candidate": false,
+        "pre": true,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Метеорология — заметки практикума",
+        "summary": "Заметки практикума по метеорологии.",
+        "topics": [
+          "метеорология",
+          "погода",
+          "практикум"
+        ],
+        "proposal": "Метеорология",
+        "topic": "Метеорология",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Каллиграфия — заметки практикума",
+        "summary": "Заметки практикума по каллиграфии.",
+        "topics": [
+          "каллиграфия",
+          "письмо",
+          "практикум"
+        ],
+        "proposal": "Каллиграфия",
+        "topic": "Каллиграфия",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Бег — заметки практикума",
+        "summary": "Заметки практикума по бегу.",
+        "topics": [
+          "бег",
+          "спорт",
+          "практикум"
+        ],
+        "proposal": "Бег и спорт",
+        "topic": "Бег",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Кинология — заметки практикума",
+        "summary": "Заметки практикума по кинологии.",
+        "topics": [
+          "кинология",
+          "собаки",
+          "практикум"
+        ],
+        "proposal": null,
+        "topic": "Кинология",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": "Зоология",
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Офтальмология — заметки практикума",
+        "summary": "Заметки практикума по офтальмологии.",
+        "topics": [
+          "офтальмология",
+          "медицина",
+          "практикум"
+        ],
+        "proposal": "Медицина",
+        "topic": "Офтальмология",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      }
+    ]
+  },
+  "pre": {
+    "model": "gpt-6-luna",
+    "elapsed": 30.98,
+    "cases": [
+      {
+        "title": "Архитектура — заметки практикума",
+        "summary": "Заметки практикума по архитектуре.",
+        "topics": [
+          "архитектура"
+        ],
+        "proposal": null,
+        "topic": "Архитектура",
+        "image": false,
+        "expected": "Архитектура",
+        "candidate": true,
+        "pre": true,
+        "model": "Архитектура",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Ботаника — заметки практикума",
+        "summary": "Заметки практикума по ботанике.",
+        "topics": [
+          "ботаника"
+        ],
+        "proposal": null,
+        "topic": "Ботаника",
+        "image": false,
+        "expected": "Ботаника",
+        "candidate": true,
+        "pre": true,
+        "model": "Ботаника",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Вязание — заметки практикума",
+        "summary": "Заметки практикума по вязанию.",
+        "topics": [
+          "вязание"
+        ],
+        "proposal": null,
+        "topic": "Вязание",
+        "image": false,
+        "expected": "Вязание",
+        "candidate": true,
+        "pre": true,
+        "model": "Вязание",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Гитара — заметки практикума",
+        "summary": "Заметки практикума по игре на гитаре.",
+        "topics": [
+          "гитара"
+        ],
+        "proposal": null,
+        "topic": "Гитара",
+        "image": false,
+        "expected": "Гитара",
+        "candidate": true,
+        "pre": true,
+        "model": "Гитара",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Дизайн — заметки практикума",
+        "summary": "Заметки практикума по дизайну.",
+        "topics": [
+          "дизайн"
+        ],
+        "proposal": null,
+        "topic": "Дизайн",
+        "image": false,
+        "expected": "Дизайн",
+        "candidate": true,
+        "pre": true,
+        "model": "Дизайн",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Зоология — заметки практикума",
+        "summary": "Заметки практикума по зоологии.",
+        "topics": [
+          "зоология"
+        ],
+        "proposal": null,
+        "topic": "Зоология",
+        "image": false,
+        "expected": "Зоология",
+        "candidate": true,
+        "pre": true,
+        "model": "Зоология",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "История — заметки практикума",
+        "summary": "Заметки практикума по истории.",
+        "topics": [
+          "история"
+        ],
+        "proposal": null,
+        "topic": "История",
+        "image": false,
+        "expected": "История",
+        "candidate": true,
+        "pre": true,
+        "model": "История",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Керамика — заметки практикума",
+        "summary": "Заметки практикума по керамике.",
+        "topics": [
+          "керамика"
+        ],
+        "proposal": null,
+        "topic": "Керамика",
+        "image": false,
+        "expected": "Керамика",
+        "candidate": true,
+        "pre": true,
+        "model": "Керамика",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Литература — заметки практикума",
+        "summary": "Заметки практикума по литературе.",
+        "topics": [
+          "литература"
+        ],
+        "proposal": null,
+        "topic": "Литература",
+        "image": false,
+        "expected": "Литература",
+        "candidate": true,
+        "pre": true,
+        "model": "Литература",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Математика — заметки практикума",
+        "summary": "Заметки практикума по математике.",
+        "topics": [
+          "математика"
+        ],
+        "proposal": null,
+        "topic": "Математика",
+        "image": false,
+        "expected": "Математика",
+        "candidate": true,
+        "pre": true,
+        "model": "Математика",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Привод манипулятора",
+        "summary": "Подобрать сервопривод для захвата и задать нейтральное положение.",
+        "topics": [
+          "робототехника",
+          "манипулятор",
+          "сервопривод"
+        ],
+        "proposal": "Робототехника",
+        "topic": "Робототехника",
+        "image": true,
+        "expected": "Робототехника",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Высадка рассады",
+        "summary": "Мульчирование грядок и проверка капельного полива.",
+        "topics": [
+          "садоводство",
+          "рассада",
+          "капельный полив"
+        ],
+        "proposal": "Садоводство",
+        "topic": "Садоводство",
+        "image": true,
+        "expected": "Садоводство",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Переход через перевал",
+        "summary": "Подготовить палатки и заранее отметить стоянки на маршруте.",
+        "topics": [
+          "поход",
+          "маршрут",
+          "снаряжение"
+        ],
+        "proposal": "Туризм",
+        "topic": "Туризм",
+        "image": true,
+        "expected": "Туризм",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Оптика для портрета",
+        "summary": "При съёмке на открытой диафрагме следить за резкостью глаз и боке.",
+        "topics": [
+          "фотография",
+          "портрет",
+          "оптика"
+        ],
+        "proposal": "Фотография",
+        "topic": "Фотография",
+        "image": true,
+        "expected": "Фотография",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Лабораторный журнал",
+        "summary": "Проверить кислотность раствора индикаторной бумагой.",
+        "topics": [
+          "химия",
+          "раствор",
+          "кислотность"
+        ],
+        "proposal": "Химия",
+        "topic": "Химия",
+        "image": true,
+        "expected": "Химия",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Сечение детали",
+        "summary": "Оформить выносные линии и размеры на листе А3 в масштабе 1:5.",
+        "topics": [
+          "черчение",
+          "инженерная графика",
+          "масштаб"
+        ],
+        "proposal": "Черчение",
+        "topic": "Чертежи",
+        "image": true,
+        "expected": "Чертежи",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Ладейный эндшпиль",
+        "summary": "Изучить позицию Филидора и отсечение короля по шестой горизонтали.",
+        "topics": [
+          "шахматы",
+          "эндшпиль",
+          "позиция Филидора"
+        ],
+        "proposal": "Шахматы",
+        "topic": "Шахматы",
+        "image": true,
+        "expected": "Шахматы",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Отладка платы",
+        "summary": "Проверить номинал резисторов и полярность конденсатора.",
+        "topics": [
+          "электроника",
+          "плата",
+          "компоненты"
+        ],
+        "proposal": "Электроника",
+        "topic": "Электроника",
+        "image": true,
+        "expected": "Электроника",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Серебряное кольцо",
+        "summary": "Подобрать оправу для камня и отполировать шинку.",
+        "topics": [
+          "ювелирное дело",
+          "кольцо",
+          "обработка металла"
+        ],
+        "proposal": "Ювелирное дело",
+        "topic": "Ювелирка",
+        "image": true,
+        "expected": "Ювелирка",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Выход из марины",
+        "summary": "Поднять грот и стаксель, потренировать поворот оверштаг.",
+        "topics": [
+          "парусный спорт",
+          "паруса",
+          "манёвр"
+        ],
+        "proposal": "Парусный спорт",
+        "topic": "Яхтинг",
+        "image": true,
+        "expected": "Яхтинг",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "title": "Энтомология — заметки практикума",
+        "summary": "Заметки практикума по энтомологии.",
+        "topics": [
+          "энтомология"
+        ],
+        "proposal": null,
+        "topic": "Энтомология",
+        "image": false,
+        "expected": "Раздел 20",
+        "candidate": true,
+        "pre": true,
+        "model": "Раздел 20",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Языки — заметки практикума",
+        "summary": "Заметки практикума по языкам.",
+        "topics": [
+          "языки"
+        ],
+        "proposal": null,
+        "topic": "Языки",
+        "image": false,
+        "expected": "Раздел 21",
+        "candidate": true,
+        "pre": true,
+        "model": "Раздел 21",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Экология — заметки практикума",
+        "summary": "Заметки практикума по экологии.",
+        "topics": [
+          "экология"
+        ],
+        "proposal": null,
+        "topic": "Экология",
+        "image": false,
+        "expected": "Раздел 22",
+        "candidate": true,
+        "pre": true,
+        "model": "Раздел 22",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Экономика — заметки практикума",
+        "summary": "Заметки практикума по экономике.",
+        "topics": [
+          "экономика"
+        ],
+        "proposal": null,
+        "topic": "Экономика",
+        "image": false,
+        "expected": "Раздел 23",
+        "candidate": true,
+        "pre": true,
+        "model": "Раздел 23",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Энергетика — заметки практикума",
+        "summary": "Заметки практикума по энергетике.",
+        "topics": [
+          "энергетика"
+        ],
+        "proposal": null,
+        "topic": "Энергетика",
+        "image": false,
+        "expected": "Раздел 24",
+        "candidate": true,
+        "pre": true,
+        "model": "Раздел 24",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Метеорология — заметки практикума",
+        "summary": "Заметки практикума по метеорологии.",
+        "topics": [
+          "метеорология"
+        ],
+        "proposal": "Метеорология",
+        "topic": "Метеорология",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Каллиграфия — заметки практикума",
+        "summary": "Заметки практикума по каллиграфии.",
+        "topics": [
+          "каллиграфия"
+        ],
+        "proposal": "Каллиграфия",
+        "topic": "Каллиграфия",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Бег — заметки практикума",
+        "summary": "Заметки практикума по бегу.",
+        "topics": [
+          "бег",
+          "тренировки"
+        ],
+        "proposal": "Бег",
+        "topic": "Бег",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Кинология — заметки практикума",
+        "summary": "Заметки практикума по кинологии.",
+        "topics": [
+          "кинология",
+          "собаки"
+        ],
+        "proposal": "Кинология",
+        "topic": "Кинология",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "title": "Офтальмология — заметки практикума",
+        "summary": "Заметки практикума по офтальмологии.",
+        "topics": [
+          "офтальмология",
+          "зрение"
+        ],
+        "proposal": "Офтальмология",
+        "topic": "Офтальмология",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      }
+    ]
+  }
+}

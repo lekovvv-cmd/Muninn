@@ -1,0 +1,614 @@
+{
+  "old": {
+    "model": "gpt-6-luna",
+    "elapsed": 8.07,
+    "cases": [
+      {
+        "topic": "Архитектура",
+        "image": false,
+        "expected": "Архитектура",
+        "candidate": true,
+        "pre": true,
+        "model": "Архитектура",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Ботаника",
+        "image": false,
+        "expected": "Ботаника",
+        "candidate": true,
+        "pre": true,
+        "model": "Ботаника",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Вязание",
+        "image": false,
+        "expected": "Вязание",
+        "candidate": true,
+        "pre": true,
+        "model": "Вязание",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Гитара",
+        "image": false,
+        "expected": "Гитара",
+        "candidate": true,
+        "pre": true,
+        "model": "Гитара",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Дизайн",
+        "image": false,
+        "expected": "Дизайн",
+        "candidate": true,
+        "pre": true,
+        "model": "Дизайн",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Зоология",
+        "image": false,
+        "expected": "Зоология",
+        "candidate": true,
+        "pre": true,
+        "model": "Зоология",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "История",
+        "image": false,
+        "expected": "История",
+        "candidate": true,
+        "pre": true,
+        "model": "История",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Керамика",
+        "image": false,
+        "expected": "Керамика",
+        "candidate": true,
+        "pre": true,
+        "model": "Керамика",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Литература",
+        "image": false,
+        "expected": "Литература",
+        "candidate": true,
+        "pre": true,
+        "model": "Литература",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Математика",
+        "image": false,
+        "expected": "Математика",
+        "candidate": true,
+        "pre": true,
+        "model": "Математика",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Робототехника",
+        "image": true,
+        "expected": "Робототехника",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Садоводство",
+        "image": true,
+        "expected": "Садоводство",
+        "candidate": false,
+        "pre": false,
+        "model": "Ботаника",
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Туризм",
+        "image": true,
+        "expected": "Туризм",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Фотография",
+        "image": true,
+        "expected": "Фотография",
+        "candidate": false,
+        "pre": false,
+        "model": "Дизайн",
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Химия",
+        "image": true,
+        "expected": "Химия",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Чертежи",
+        "image": true,
+        "expected": "Чертежи",
+        "candidate": false,
+        "pre": false,
+        "model": "Архитектура",
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Шахматы",
+        "image": true,
+        "expected": "Шахматы",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Электроника",
+        "image": true,
+        "expected": "Электроника",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Ювелирка",
+        "image": true,
+        "expected": "Ювелирка",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Яхтинг",
+        "image": true,
+        "expected": "Яхтинг",
+        "candidate": false,
+        "pre": false,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Энтомология",
+        "image": false,
+        "expected": "Раздел 20",
+        "candidate": false,
+        "pre": true,
+        "model": "Зоология",
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Языки",
+        "image": false,
+        "expected": "Раздел 21",
+        "candidate": false,
+        "pre": true,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Экология",
+        "image": false,
+        "expected": "Раздел 22",
+        "candidate": false,
+        "pre": true,
+        "model": "Ботаника",
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Экономика",
+        "image": false,
+        "expected": "Раздел 23",
+        "candidate": false,
+        "pre": true,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Энергетика",
+        "image": false,
+        "expected": "Раздел 24",
+        "candidate": false,
+        "pre": true,
+        "model": null,
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Метеорология",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Каллиграфия",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": "Дизайн",
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Бег",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Кинология",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": "Зоология",
+        "valid": true,
+        "correct": false
+      },
+      {
+        "topic": "Офтальмология",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      }
+    ]
+  },
+  "post": {
+    "model": "gpt-6-luna",
+    "elapsed": 8.48,
+    "cases": [
+      {
+        "topic": "Архитектура",
+        "image": false,
+        "expected": "Архитектура",
+        "candidate": true,
+        "pre": true,
+        "model": "Архитектура",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Ботаника",
+        "image": false,
+        "expected": "Ботаника",
+        "candidate": true,
+        "pre": true,
+        "model": "Ботаника",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Вязание",
+        "image": false,
+        "expected": "Вязание",
+        "candidate": true,
+        "pre": true,
+        "model": "Вязание",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Гитара",
+        "image": false,
+        "expected": "Гитара",
+        "candidate": true,
+        "pre": true,
+        "model": "Гитара",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Дизайн",
+        "image": false,
+        "expected": "Дизайн",
+        "candidate": true,
+        "pre": true,
+        "model": "Дизайн",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Зоология",
+        "image": false,
+        "expected": "Зоология",
+        "candidate": true,
+        "pre": true,
+        "model": "Зоология",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "История",
+        "image": false,
+        "expected": "История",
+        "candidate": true,
+        "pre": true,
+        "model": "История",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Керамика",
+        "image": false,
+        "expected": "Керамика",
+        "candidate": true,
+        "pre": true,
+        "model": "Керамика",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Литература",
+        "image": false,
+        "expected": "Литература",
+        "candidate": true,
+        "pre": true,
+        "model": "Литература",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Математика",
+        "image": false,
+        "expected": "Математика",
+        "candidate": true,
+        "pre": true,
+        "model": "Математика",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Робототехника",
+        "image": true,
+        "expected": "Робототехника",
+        "candidate": true,
+        "pre": false,
+        "model": "Робототехника",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Садоводство",
+        "image": true,
+        "expected": "Садоводство",
+        "candidate": true,
+        "pre": false,
+        "model": "Садоводство",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Туризм",
+        "image": true,
+        "expected": "Туризм",
+        "candidate": true,
+        "pre": false,
+        "model": "Туризм",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Фотография",
+        "image": true,
+        "expected": "Фотография",
+        "candidate": true,
+        "pre": false,
+        "model": "Фотография",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Химия",
+        "image": true,
+        "expected": "Химия",
+        "candidate": true,
+        "pre": false,
+        "model": "Химия",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Чертежи",
+        "image": true,
+        "expected": "Чертежи",
+        "candidate": true,
+        "pre": false,
+        "model": "Чертежи",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Шахматы",
+        "image": true,
+        "expected": "Шахматы",
+        "candidate": true,
+        "pre": false,
+        "model": "Шахматы",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Электроника",
+        "image": true,
+        "expected": "Электроника",
+        "candidate": true,
+        "pre": false,
+        "model": "Электроника",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Ювелирка",
+        "image": true,
+        "expected": "Ювелирка",
+        "candidate": true,
+        "pre": false,
+        "model": "Ювелирка",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Яхтинг",
+        "image": true,
+        "expected": "Яхтинг",
+        "candidate": true,
+        "pre": false,
+        "model": "Яхтинг",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Энтомология",
+        "image": false,
+        "expected": "Раздел 20",
+        "candidate": true,
+        "pre": true,
+        "model": "Раздел 20",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Языки",
+        "image": false,
+        "expected": "Раздел 21",
+        "candidate": true,
+        "pre": true,
+        "model": "Раздел 21",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Экология",
+        "image": false,
+        "expected": "Раздел 22",
+        "candidate": true,
+        "pre": true,
+        "model": "Раздел 22",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Экономика",
+        "image": false,
+        "expected": "Раздел 23",
+        "candidate": true,
+        "pre": true,
+        "model": "Раздел 23",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Энергетика",
+        "image": false,
+        "expected": "Раздел 24",
+        "candidate": true,
+        "pre": true,
+        "model": "Раздел 24",
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Метеорология",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Каллиграфия",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Бег",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Кинология",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "topic": "Офтальмология",
+        "image": false,
+        "expected": null,
+        "candidate": null,
+        "pre": null,
+        "model": null,
+        "valid": true,
+        "correct": true
+      }
+    ]
+  }
+}
